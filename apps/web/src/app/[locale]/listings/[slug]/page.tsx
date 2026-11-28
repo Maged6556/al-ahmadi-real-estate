@@ -316,23 +316,25 @@ export default async function ListingDetailPage({ params }: Props) {
             </p>
           </aside>
           {specs.length > 0 && (
-            <article className="detail-specs rounded-2xl border border-slate-800 bg-[#0F172A]/90 p-6" dir="rtl">
-              <p className="eyebrow text-xs font-semibold uppercase tracking-widest text-[#C89650] bg-[#C89650]/10 px-3 py-1 rounded-full inline-block">{messages.common.specifications}</p>
-              <h2 className="text-xl sm:text-2xl font-bold text-white mt-3">{messages.common.propertyDetailsAndSpecs}</h2>
-              <div className="spec-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+            <article className="detail-specs-section" dir="rtl">
+              <div className="detail-specs-header">
+                <p className="eyebrow text-xs font-semibold uppercase tracking-widest text-[#C89650] bg-[#C89650]/10 px-3 py-1 rounded-full inline-block">{messages.common.specifications}</p>
+                <h2 className="text-xl sm:text-2xl font-bold text-white mt-3">{messages.common.propertyDetailsAndSpecs}</h2>
+              </div>
+              <div className="detail-specs-grid">
                 {specs.map((spec) => {
                   const { icon } = getSpecIconAndUnit(spec.label);
                   return (
                     <div
                       key={spec.label}
-                      className="spec-tile rounded-xl border border-slate-800 bg-[#142542]/70 p-4 flex items-start gap-3.5"
+                      className="detail-spec-card"
                     >
-                      <div className="w-10 h-10 rounded-lg bg-[#0F172A] text-[#D4AF37] flex items-center justify-center shrink-0" aria-hidden="true">
+                      <div className="detail-spec-icon" aria-hidden="true">
                         <Icon icon={icon} size="1x" />
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <dt className="text-xs font-medium text-slate-400">{spec.label}</dt>
-                        <dd className="text-base font-semibold text-white mt-0.5">{spec.value}</dd>
+                      <div className="detail-spec-body">
+                        <dt className="detail-spec-label">{spec.label}</dt>
+                        <dd className="detail-spec-value">{spec.value}</dd>
                       </div>
                     </div>
                   );

@@ -2256,6 +2256,111 @@ p {
     padding: 9px 10px;
   }
 
+  /* =========================================================
+     Property Details & Specifications Grid (Vanilla CSS)
+     ========================================================= */
+  .detail-specs-section {
+    margin-top: 32px;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--white);
+  }
+
+  .detail-specs-header {
+    margin-bottom: 22px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .detail-specs-header .eyebrow {
+    margin-bottom: 6px;
+  }
+
+  .detail-specs-header h2 {
+    margin: 0;
+    color: var(--heading);
+    font-size: 22px;
+    line-height: 1.4;
+  }
+
+  .detail-specs-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .detail-spec-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+    padding: 15px 16px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface-raised);
+    transition:
+      border-color 160ms ease,
+      transform 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .detail-spec-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--gold);
+    box-shadow: var(--shadow);
+  }
+
+  .detail-spec-icon {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid rgb(200 150 80 / 32%);
+    border-radius: 6px;
+    background: var(--white);
+    color: var(--gold);
+    font-size: 16px;
+  }
+
+  .detail-spec-body {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .detail-spec-label {
+    margin: 0;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .detail-spec-value {
+    margin: 0;
+    color: var(--heading);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 960px) {
+    .detail-specs-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 520px) {
+    .detail-specs-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
   .detail-layout {
     grid-template-columns: 1fr;
   }
