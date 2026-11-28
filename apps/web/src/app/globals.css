@@ -2256,8 +2256,7 @@ p {
     padding: 9px 10px;
   }
 
-  .detail-layout,
-  .detail-content-grid {
+  .detail-layout {
     grid-template-columns: 1fr;
   }
 
