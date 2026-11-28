@@ -3,6 +3,19 @@ import { ZodError } from "zod";
 import type { ErrorRequestHandler } from "express";
 import { AppError } from "../lib/app-error.js";
 
+function isAppError(error: unknown): error is AppError {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "statusCode" in error &&
+    typeof error.statusCode === "number" &&
+    "code" in error &&
+    typeof error.code === "string" &&
+    "message" in error &&
+    typeof error.message === "string"
+  );
+}
+
 export const errorHandler: ErrorRequestHandler = (
   error: unknown,
   request,
@@ -14,7 +27,7 @@ export const errorHandler: ErrorRequestHandler = (
     return;
   }
 
-  if (error instanceof AppError) {
+  if (isAppError(error)) {
     response.status(error.statusCode).json({
       error: {
         code: error.code,
