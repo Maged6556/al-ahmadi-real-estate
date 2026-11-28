@@ -26,13 +26,11 @@ import { requireLocale } from "../../../../lib/route-locale";
 
 function getSpecIconAndUnit(
   label: string,
-  locale: string,
-): { icon: import("@fortawesome/fontawesome-svg-core").IconDefinition; unit?: string } {
+): { icon: import("@fortawesome/fontawesome-svg-core").IconDefinition } {
   const labelLower = label.toLowerCase();
-  const isArabic = locale === "ar";
 
   if (labelLower.includes("area") || labelLower.includes("المساحة")) {
-    return { icon: faRulerCombined, unit: isArabic ? "م²" : "m²" };
+    return { icon: faRulerCombined };
   }
   if (labelLower.includes("bed") || labelLower.includes("غرف")) {
     return { icon: faBed };
@@ -47,7 +45,7 @@ function getSpecIconAndUnit(
     return { icon: faHouseChimney };
   }
   if (labelLower.includes("garden") || labelLower.includes("حديقة") || labelLower.includes("رووف") || labelLower.includes("roof")) {
-    return { icon: faSeedling, unit: isArabic ? "م²" : "m²" };
+    return { icon: faSeedling };
   }
   if (labelLower.includes("finish") || labelLower.includes("تشطيب")) {
     return { icon: faPaintRoller };
@@ -56,13 +54,13 @@ function getSpecIconAndUnit(
     return { icon: faDoorOpen };
   }
   if (labelLower.includes("land") && labelLower.includes("area") || labelLower.includes("مساحة الأرض")) {
-    return { icon: faRulerCombined, unit: isArabic ? "م²" : "m²" };
+    return { icon: faRulerCombined };
   }
   if (labelLower.includes("built") || labelLower.includes("المساحة المبنية")) {
-    return { icon: faRulerCombined, unit: isArabic ? "م²" : "m²" };
+    return { icon: faRulerCombined };
   }
   if (labelLower.includes("garden") || labelLower.includes("حديقة")) {
-    return { icon: faSeedling, unit: isArabic ? "م²" : "m²" };
+    return { icon: faSeedling };
   }
   if (labelLower.includes("pool") || labelLower.includes("سباحة") || labelLower.includes("سباحة")) {
     return { icon: faHouse };
@@ -77,10 +75,10 @@ function getSpecIconAndUnit(
     return { icon: faBuilding };
   }
   if (labelLower.includes("street") || labelLower.includes("شارع")) {
-    return { icon: faRulerCombined, unit: isArabic ? "م" : "m" };
+    return { icon: faRulerCombined };
   }
   if (labelLower.includes("facade") || labelLower.includes("واجهة")) {
-    return { icon: faRulerCombined, unit: isArabic ? "م" : "m" };
+    return { icon: faRulerCombined };
   }
   if (labelLower.includes("license") || labelLower.includes("ترخيص")) {
     return { icon: faBuilding };
@@ -318,25 +316,23 @@ export default async function ListingDetailPage({ params }: Props) {
             </p>
           </aside>
           {specs.length > 0 && (
-            <article className="detail-specs rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0F172A] p-6 sm:p-8 shadow-sm">
+            <article className="detail-specs rounded-2xl border border-slate-800 bg-[#0F172A]/90 p-6" dir="rtl">
               <p className="eyebrow text-xs font-semibold uppercase tracking-widest text-[#C89650] bg-[#C89650]/10 px-3 py-1 rounded-full inline-block">{messages.common.specifications}</p>
-              <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-white mt-3">{messages.common.propertyDetailsAndSpecs}</h2>
+              <h2 className="text-xl sm:text-2xl font-bold text-white mt-3">{messages.common.propertyDetailsAndSpecs}</h2>
               <div className="spec-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
                 {specs.map((spec) => {
-                  const { icon, unit } = getSpecIconAndUnit(spec.label, locale);
+                  const { icon } = getSpecIconAndUnit(spec.label);
                   return (
                     <div
                       key={spec.label}
-                      className="spec-tile rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-[#142542]/60 p-4 flex items-start gap-3.5"
+                      className="spec-tile rounded-xl border border-slate-800 bg-[#142542]/70 p-4 flex items-start gap-3.5"
                     >
                       <div className="w-10 h-10 rounded-lg bg-[#0F172A] text-[#D4AF37] flex items-center justify-center shrink-0" aria-hidden="true">
                         <Icon icon={icon} size="1x" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">{spec.label}</dt>
-                        <dd className="text-base font-semibold text-[#0F172A] dark:text-white mt-0.5">
-                          {unit ? `${spec.value} ${unit}` : spec.value}
-                        </dd>
+                        <dt className="text-xs font-medium text-slate-400">{spec.label}</dt>
+                        <dd className="text-base font-semibold text-white mt-0.5">{spec.value}</dd>
                       </div>
                     </div>
                   );
