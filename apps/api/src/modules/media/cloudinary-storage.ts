@@ -83,9 +83,16 @@ export class CloudinaryStorage implements StorageProvider {
 
     const payload: unknown = await response.json().catch(() => null);
     if (!response.ok || !isRecord(payload)) {
-      const errorDetail = isRecord(payload) && typeof payload.error === "object" && payload.error !== null && "message" in payload.error
-        ? String(payload.error.message)
-        : `HTTP ${response.status}: ${response.statusText}`;
+      let errorDetail = `HTTP ${response.status}: ${response.statusText}`;
+      if (isRecord(payload)) {
+        if (typeof payload.error === "object" && payload.error !== null && "message" in payload.error) {
+          errorDetail = String(payload.error.message);
+        } else if ("error" in payload && typeof payload.error === "object" && payload.error !== null && "message" in payload.error) {
+          errorDetail = String(payload.error.message);
+        } else if ("message" in payload) {
+          errorDetail = String(payload.message);
+        }
+      }
       throw new AppError(
         502,
         "MEDIA_STORAGE_FAILED",
