@@ -14,6 +14,8 @@ import type { AccountLifecycleService } from "./account-lifecycle.service.js";
 import { loginSchema, registerSchema } from "./auth.schemas.js";
 import type { AuthService, AuthSession } from "./auth.service.js";
 
+type OriginChecker = string | ((origin: string | undefined) => boolean);
+
 const ACCESS_COOKIE = "access_token";
 const REFRESH_COOKIE = "refresh_token";
 
@@ -70,7 +72,7 @@ export function clearSessionCookies(response: Response, secure: boolean) {
 
 export function createAuthRouter(
   authService: AuthService,
-  config: { cookieSecure: boolean; allowedOrigin: string },
+  config: { cookieSecure: boolean; allowedOrigin: OriginChecker },
   limiters: Pick<ApiRateLimiters, "auth" | "login" | "register">,
   lifecycle?: AccountLifecycleService,
 ) {

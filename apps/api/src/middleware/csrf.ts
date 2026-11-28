@@ -1,7 +1,16 @@
 import type { NextFunction, Request, Response } from "express";
 import { AppError } from "../lib/app-error.js";
 
-export function requireCsrfHeaders(allowedOrigin: string) {
+type OriginChecker = string | ((origin: string | undefined) => boolean);
+
+function isOriginAllowed(checker: OriginChecker, origin: string | undefined): boolean {
+  if (typeof checker === "string") {
+    return origin === checker;
+  }
+  return checker(origin);
+}
+
+export function requireCsrfHeaders(allowedOrigin: OriginChecker) {
   return (request: Request, response: Response, next: NextFunction) => {
     if (["GET", "HEAD", "OPTIONS"].includes(request.method)) {
       next();
@@ -14,7 +23,7 @@ export function requireCsrfHeaders(allowedOrigin: string) {
     const requestedWith = request.get("x-requested-with");
 
     if (
-      (origin !== undefined && origin !== allowedOrigin) ||
+      (origin !== undefined && !isOriginAllowed(allowedOrigin, origin)) ||
       requestedWith !== "XMLHttpRequest"
     ) {
       next(

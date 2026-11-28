@@ -11,10 +11,12 @@ import {
 } from "./account-lifecycle.schemas.js";
 import type { AccountLifecycleService } from "./account-lifecycle.service.js";
 
+type OriginChecker = string | ((origin: string | undefined) => boolean);
+
 export function createAccountRouter(
   authService: AuthService,
   lifecycle: AccountLifecycleService,
-  allowedOrigin: string,
+  allowedOrigin: OriginChecker,
   clearSession: (response: import("express").Response) => void,
 ) {
   const router = Router();

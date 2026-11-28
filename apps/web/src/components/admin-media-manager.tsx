@@ -37,7 +37,16 @@ function uploadFileWithProgress(
     };
     request.onload = () => {
       if (request.status < 200 || request.status >= 300) {
-        reject(new Error("Upload request failed."));
+        let message = `Upload request failed with status ${request.status}.`;
+        try {
+          const body = JSON.parse(request.responseText) as {
+            error?: { message?: string };
+          };
+          message = body.error?.message ?? message;
+        } catch {
+          // The server may return an empty body for proxy or network errors.
+        }
+        reject(new Error(message));
         return;
       }
       try {
@@ -46,7 +55,12 @@ function uploadFileWithProgress(
         reject(new Error("Upload response was invalid."));
       }
     };
-    request.onerror = () => reject(new Error("Upload request failed."));
+    request.onerror = () =>
+      reject(
+        new Error(
+          "Upload request failed. Check your connection and try again.",
+        ),
+      );
     request.ontimeout = () => reject(new Error("Upload request timed out."));
     request.send(file);
   });
