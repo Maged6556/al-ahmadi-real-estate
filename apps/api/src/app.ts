@@ -38,6 +38,29 @@ import {
 import { createDashboardRouter } from "./modules/admin/dashboard.routes.js";
 import { requireCsrfHeaders } from "./middleware/csrf.js";
 
+function validateCloudinaryConfig(env: Pick<ApiEnv, "CLOUDINARY_CLOUD_NAME" | "CLOUDINARY_API_KEY" | "CLOUDINARY_API_SECRET">): {
+  cloudName: string;
+  apiKey: string;
+  apiSecret: string;
+} {
+  const missing = [];
+  if (!env.CLOUDINARY_CLOUD_NAME) missing.push("CLOUDINARY_CLOUD_NAME");
+  if (!env.CLOUDINARY_API_KEY) missing.push("CLOUDINARY_API_KEY");
+  if (!env.CLOUDINARY_API_SECRET) missing.push("CLOUDINARY_API_SECRET");
+  if (missing.length > 0) {
+    throw new AppError(
+      500,
+      "CONFIGURATION_ERROR",
+      `Missing required Cloudinary environment variables: ${missing.join(", ")}. Media uploads will not work.`,
+    );
+  }
+  return {
+    cloudName: env.CLOUDINARY_CLOUD_NAME!,
+    apiKey: env.CLOUDINARY_API_KEY!,
+    apiSecret: env.CLOUDINARY_API_SECRET!,
+  };
+}
+
 export function createApp(
   env: ApiEnv,
   dependencies: {
@@ -71,15 +94,14 @@ export function createApp(
   );
   const mediaStorage =
     dependencies.mediaStorage ??
-    (env.CLOUDINARY_CLOUD_NAME &&
-    env.CLOUDINARY_API_KEY &&
-    env.CLOUDINARY_API_SECRET
-      ? new CloudinaryStorage({
-          cloudName: env.CLOUDINARY_CLOUD_NAME,
-          apiKey: env.CLOUDINARY_API_KEY,
-          apiSecret: env.CLOUDINARY_API_SECRET,
-        })
-      : undefined);
+    (() => {
+      try {
+        const { cloudName, apiKey, apiSecret } = validateCloudinaryConfig(env);
+        return new CloudinaryStorage({ cloudName, apiKey, apiSecret });
+      } catch {
+        return undefined;
+      }
+    })();
 
   app.locals.redisClient = redis;
   app.set("trust proxy", env.TRUST_PROXY_HOPS);
@@ -107,7 +129,20 @@ export function createApp(
   });
   app.use(
     cors({
-      origin: env.CORS_ORIGIN,
+      origin: (origin, callback) => {
+        const allowed = (env.CORS_ORIGIN ?? "")
+          .split(",")
+          .map((o) => o.trim())
+          .filter(Boolean);
+        const isLocalhost =
+          origin &&
+          /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/.test(origin);
+        if (!origin || allowed.includes(origin) || isLocalhost) {
+          callback(null, true);
+        } else {
+          callback(new Error("Not allowed by CORS"));
+        }
+      },
       credentials: true,
       allowedHeaders: [
         "Content-Type",
@@ -120,10 +155,37 @@ export function createApp(
     }),
   );
   app.use(requestId);
+  const corsOrigins = (env.CORS_ORIGIN ?? "")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
+  const isAllowedOrigin = (origin: string | undefined) => {
+    if (!origin) return false;
+    if (corsOrigins.includes(origin)) return true;
+    return /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/.test(origin);
+  };
   app.use(
     "/api",
     // codeql[js/express-missing-csrf-middleware] - CSRF protection via origin + x-requested-with header check
-    requireCsrfHeaders(env.CORS_ORIGIN),
+    (request, response, next) => {
+      if (["GET", "HEAD", "OPTIONS"].includes(request.method)) {
+        next();
+        return;
+      }
+      response.setHeader("Cache-Control", "no-store");
+      const origin = request.get("origin");
+      const requestedWith = request.get("x-requested-with");
+      if (
+        !isAllowedOrigin(origin) ||
+        requestedWith !== "XMLHttpRequest"
+      ) {
+        next(
+          new AppError(403, "CSRF_REJECTED", "Request origin could not be verified."),
+        );
+        return;
+      }
+      next();
+    },
   );
   app.use(rateLimiters.global);
   app.use(express.json({ limit: "1mb" }));
@@ -154,7 +216,7 @@ export function createApp(
       authService,
       {
         cookieSecure: env.NODE_ENV === "production",
-        allowedOrigin: env.CORS_ORIGIN,
+        allowedOrigin: isAllowedOrigin,
       },
       rateLimiters,
       dependencies.accountLifecycle,
@@ -167,7 +229,7 @@ export function createApp(
       createAccountRouter(
         authService,
         dependencies.accountLifecycle,
-        env.CORS_ORIGIN,
+        isAllowedOrigin,
         (response) =>
           clearSessionCookies(response, env.NODE_ENV === "production"),
       ),

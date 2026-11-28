@@ -1851,37 +1851,37 @@ p {
   vertical-align: -0.125em;
 }
 
-.fa,
-.fa-icon,
-svg[data-prefix="fas"],
-svg[data-prefix="fab"],
-svg[data-prefix="far"] {
-  display: inline-block;
-  flex-shrink: 0;
-  vertical-align: middle;
+/* Icon size tokens (em-based, scales with parent font-size) */
+:root {
+  --icon-xs: 0.75em;   /* ~12px at 16px base */
+  --icon-sm: 0.875em;  /* ~14px */
+  --icon-md: 1em;      /* ~16px */
+  --icon-lg: 1.25em;   /* ~20px */
+  --icon-xl: 1.5em;    /* ~24px */
+  --icon-2xl: 2em;     /* ~32px */
 }
 
-/* Inline & button icons (14px–16px) */
+/* Inline & button icons (14px–16px at default 16px base) */
 .button svg,
 .text-link svg,
 .back-link svg,
 .listing-card-cta svg,
 .feature-check svg,
 .contact-option-arrow svg {
-  width: 14px;
-  height: 14px;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
 }
 
 .button-whatsapp svg,
 .whatsapp-float svg {
-  width: 16px;
-  height: 16px;
+  width: var(--icon-md);
+  height: var(--icon-md);
 }
 
 .location-icon,
 .proof-icon {
-  width: 14px;
-  height: 14px;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
   flex-shrink: 0;
   color: var(--gold);
 }
@@ -1890,63 +1890,63 @@ svg[data-prefix="far"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
+  width: var(--icon-md);
+  height: var(--icon-md);
 }
 
 .search-input-wrap > span svg {
-  width: 15px;
-  height: 15px;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
 }
 
 /* Navigation, header & admin icons (16px–18px) */
 .theme-toggle-icon,
 .theme-toggle svg {
-  width: 17px;
-  height: 17px;
+  width: var(--icon-md);
+  height: var(--icon-md);
   flex-shrink: 0;
 }
 
 .admin-nav-link svg,
 .admin-stat-icon svg {
-  width: 17px;
-  height: 17px;
+  width: var(--icon-md);
+  height: var(--icon-md);
   flex-shrink: 0;
 }
 
 /* Social & action icon buttons (18px–20px inside sized containers) */
 .social-link svg {
-  width: 18px;
-  height: 18px;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
   fill: currentColor;
   color: currentColor;
 }
 
 .contact-option-icon svg {
-  width: 19px;
-  height: 19px;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
   fill: currentColor;
   color: currentColor;
 }
 
 /* Feature, category & decorative icons */
 .trust-icon svg {
-  width: 20px;
-  height: 20px;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
 }
 
 .category-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: var(--icon-xl);
+  height: var(--icon-xl);
 }
 
 .category-icon svg,
 .land-icon {
-  width: 24px;
-  height: 24px;
+  width: var(--icon-xl);
+  height: var(--icon-xl);
   flex-shrink: 0;
   color: var(--gold);
 }
@@ -1955,41 +1955,41 @@ svg[data-prefix="far"] {
   position: absolute;
   inset-inline-end: 20px;
   bottom: 20px;
-  width: 14px;
-  height: 14px;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
   flex-shrink: 0;
   color: var(--gold);
 }
 
 .back-arrow-icon {
-  width: 14px;
-  height: 14px;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
   flex-shrink: 0;
 }
 
 .empty-icon svg {
-  width: 28px;
-  height: 28px;
+  width: var(--icon-2xl);
+  height: var(--icon-2xl);
 }
 
 .location-pin svg {
-  width: 24px;
-  height: 24px;
+  width: var(--icon-xl);
+  height: var(--icon-xl);
 }
 
 .about-spark svg {
-  width: 22px;
-  height: 22px;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
 }
 
 .about-spark-two svg {
-  width: 16px;
-  height: 16px;
+  width: var(--icon-md);
+  height: var(--icon-md);
 }
 
 .contact-decoration svg {
-  width: 20px;
-  height: 20px;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
 }
 
 .contact-decoration svg:nth-child(2) {

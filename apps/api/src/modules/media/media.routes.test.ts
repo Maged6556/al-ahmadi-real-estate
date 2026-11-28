@@ -260,6 +260,7 @@ async function signGrant(
     .post("/api/admin/media/sign")
     .set("Authorization", `Bearer ${await tokenFor(adminId)}`)
     .set("X-Requested-With", "XMLHttpRequest")
+    .set("Origin", "http://localhost:3000")
     .send({ listingId, contentType })
     .expect(201);
 }
@@ -298,6 +299,7 @@ describe("media upload API", () => {
       .post(signed.body.data.uploadUrl)
       .set("Authorization", `Bearer ${await tokenFor(adminId)}`)
       .set("X-Requested-With", "XMLHttpRequest")
+      .set("Origin", "http://localhost:3000")
       .set("X-Upload-Token", signed.body.data.uploadToken)
       .set("X-Upload-Content-Type", "image/jpeg")
       .set("Content-Type", "application/octet-stream")
@@ -319,6 +321,7 @@ describe("media upload API", () => {
       .post(signed.body.data.uploadUrl)
       .set("Authorization", `Bearer ${await tokenFor(adminId)}`)
       .set("X-Requested-With", "XMLHttpRequest")
+      .set("Origin", "http://localhost:3000")
       .set("X-Upload-Token", signed.body.data.uploadToken)
       .set("X-Upload-Content-Type", "image/jpeg")
       .set("Content-Type", "application/octet-stream")
@@ -336,6 +339,7 @@ describe("media upload API", () => {
       .post(signed.body.data.uploadUrl)
       .set("Authorization", `Bearer ${await tokenFor(adminId)}`)
       .set("X-Requested-With", "XMLHttpRequest")
+      .set("Origin", "http://localhost:3000")
       .set("X-Upload-Token", signed.body.data.uploadToken)
       .set("X-Upload-Content-Type", "image/png")
       .set("Content-Type", "application/octet-stream")
@@ -355,6 +359,7 @@ describe("media upload API", () => {
       .post(signed.body.data.uploadUrl)
       .set("Authorization", `Bearer ${await tokenFor(secondAdminId)}`)
       .set("X-Requested-With", "XMLHttpRequest")
+      .set("Origin", "http://localhost:3000")
       .set("X-Upload-Token", signed.body.data.uploadToken)
       .set("X-Upload-Content-Type", "image/png")
       .set("Content-Type", "application/octet-stream")
@@ -373,6 +378,7 @@ describe("media upload API", () => {
       .post("/api/admin/media/sign")
       .set("Authorization", `Bearer ${await tokenFor(editorId)}`)
       .set("X-Requested-With", "XMLHttpRequest")
+      .set("Origin", "http://localhost:3000")
       .send({ listingId, contentType: "image/png" })
       .expect(403);
 
@@ -381,6 +387,7 @@ describe("media upload API", () => {
       .post(signed.body.data.uploadUrl)
       .set("Authorization", `Bearer ${await tokenFor(adminId)}`)
       .set("X-Requested-With", "XMLHttpRequest")
+      .set("Origin", "http://localhost:3000")
       .set("X-Upload-Token", signed.body.data.uploadToken)
       .set("X-Upload-Content-Type", "image/png")
       .set("Content-Type", "application/octet-stream")
@@ -399,6 +406,7 @@ describe("media upload API", () => {
       .post("/api/admin/media/video-link")
       .set("Authorization", `Bearer ${await tokenFor(editorId)}`)
       .set("X-Requested-With", "XMLHttpRequest")
+      .set("Origin", "http://localhost:3000")
       .send({ listingId, url: "https://cdn.example.test/tour.mp4" })
       .expect(403);
 
@@ -406,6 +414,7 @@ describe("media upload API", () => {
       .post("/api/admin/media/video-link")
       .set("Authorization", `Bearer ${await tokenFor(adminId)}`)
       .set("X-Requested-With", "XMLHttpRequest")
+      .set("Origin", "http://localhost:3000")
       .send({ listingId, url: "https://cdn.example.test/tour.mp4" })
       .expect(201);
     expect(linked.body.data.kind).toBe("VIDEO");
@@ -415,6 +424,7 @@ describe("media upload API", () => {
       .post("/api/admin/media/video-link")
       .set("Authorization", `Bearer ${await tokenFor(adminId)}`)
       .set("X-Requested-With", "XMLHttpRequest")
+      .set("Origin", "http://localhost:3000")
       .send({ listingId, url: "javascript:alert(1)" })
       .expect(400);
 
@@ -422,6 +432,7 @@ describe("media upload API", () => {
       .delete(`/api/admin/media/${linked.body.data.id}`)
       .set("Authorization", `Bearer ${await tokenFor(adminId)}`)
       .set("X-Requested-With", "XMLHttpRequest")
+      .set("Origin", "http://localhost:3000")
       .expect(200);
     expect(media.size).toBe(0);
     expect(stored.size).toBe(0);
@@ -459,6 +470,7 @@ describe("media upload API", () => {
       .post(signed.body.data.uploadUrl)
       .set("Authorization", `Bearer ${await tokenFor(adminId)}`)
       .set("X-Requested-With", "XMLHttpRequest")
+      .set("Origin", "http://localhost:3000")
       .set("X-Upload-Token", signed.body.data.uploadToken)
       .set("X-Upload-Content-Type", "image/png")
       .set("Content-Type", "application/octet-stream")
@@ -469,6 +481,7 @@ describe("media upload API", () => {
       .patch("/api/admin/media/reorder")
       .set("Authorization", `Bearer ${await tokenFor(adminId)}`)
       .set("X-Requested-With", "XMLHttpRequest")
+      .set("Origin", "http://localhost:3000")
       .send({
         listingId,
         media: [{ id: uploaded.body.data.id, sortOrder: 0, isCover: true }],
@@ -482,6 +495,7 @@ describe("media upload API", () => {
       .patch("/api/admin/media/reorder")
       .set("Authorization", `Bearer ${await tokenFor(adminId)}`)
       .set("X-Requested-With", "XMLHttpRequest")
+      .set("Origin", "http://localhost:3000")
       .send({ listingId, media: [] })
       .expect(400);
   });
@@ -507,6 +521,7 @@ describe("media upload API", () => {
       .post(signed.body.data.uploadUrl)
       .set("Authorization", `Bearer ${await tokenFor(adminId)}`)
       .set("X-Requested-With", "XMLHttpRequest")
+      .set("Origin", "http://localhost:3000")
       .set("X-Upload-Token", signed.body.data.uploadToken)
       .set("X-Upload-Content-Type", "image/png")
       .set("Content-Type", "application/octet-stream")
@@ -517,6 +532,7 @@ describe("media upload API", () => {
       .delete(`/api/admin/media/${uploaded.body.data.id}`)
       .set("Authorization", `Bearer ${await tokenFor(adminId)}`)
       .set("X-Requested-With", "XMLHttpRequest")
+      .set("Origin", "http://localhost:3000")
       .expect(200);
 
     expect(deleteImage).toHaveBeenCalledWith(uploaded.body.data.publicId);
@@ -536,6 +552,7 @@ describe("media upload API", () => {
       .post(signed.body.data.uploadUrl)
       .set("Authorization", `Bearer ${await tokenFor(adminId)}`)
       .set("X-Requested-With", "XMLHttpRequest")
+      .set("Origin", "http://localhost:3000")
       .set("X-Upload-Token", signed.body.data.uploadToken)
       .set("X-Upload-Content-Type", "image/png")
       .set("Content-Type", "application/octet-stream")
@@ -547,6 +564,7 @@ describe("media upload API", () => {
       .delete(`/api/admin/media/${uploaded.body.data.id}`)
       .set("Authorization", `Bearer ${await tokenFor(adminId)}`)
       .set("X-Requested-With", "XMLHttpRequest")
+      .set("Origin", "http://localhost:3000")
       .expect(200);
 
     expect(removed.body.data.id).toBe(uploaded.body.data.id);

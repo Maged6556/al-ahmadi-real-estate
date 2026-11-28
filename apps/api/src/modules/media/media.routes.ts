@@ -1,6 +1,4 @@
-import express from "express";
-import { Router } from "express";
-import type { Request } from "express";
+import express, { Router, type Request, type Response, type NextFunction, type ErrorRequestHandler } from "express";
 import type { ApiEnv } from "../../config/env.js";
 import { AppError } from "../../lib/app-error.js";
 import { revalidateWebsite } from "../../lib/web-revalidation.js";
@@ -56,7 +54,7 @@ export function createMediaRouter(
   const authorizeMedia = requirePermission("media:write");
   const csrf = requireCsrfHeaders(env.CORS_ORIGIN);
 
-  router.use((_request, response, next) => {
+  router.use((_request: Request, response: Response, next: NextFunction) => {
     response.setHeader("Cache-Control", "no-store");
     next();
   });
@@ -66,21 +64,25 @@ export function createMediaRouter(
     authenticate,
     authorizeMedia,
     csrf,
-    async (request, response) => {
-      if (!storage) {
-        throw new AppError(
-          503,
-          "MEDIA_STORAGE_UNAVAILABLE",
-          "Media storage is not configured.",
-        );
+    async (request: Request, response: Response, next: NextFunction) => {
+      try {
+        if (!storage) {
+          throw new AppError(
+            503,
+            "MEDIA_STORAGE_UNAVAILABLE",
+            "Media storage is not configured.",
+          );
+        }
+        const input = createUploadGrantSchema.parse(request.body);
+        const result = await service.createUploadGrant({
+          listingId: input.listingId,
+          mimeType: input.contentType,
+          actorId: actorIdFrom(request),
+        });
+        response.status(201).json(result);
+      } catch (error) {
+        next(error);
       }
-      const input = createUploadGrantSchema.parse(request.body);
-      const result = await service.createUploadGrant({
-        listingId: input.listingId,
-        mimeType: input.contentType,
-        actorId: actorIdFrom(request),
-      });
-      response.status(201).json(result);
     },
   );
 
@@ -89,29 +91,33 @@ export function createMediaRouter(
     authenticate,
     authorizeMedia,
     csrf,
-    async (request, response) => {
-      const input = videoLinkSchema.parse(request.body);
-      const media = await repository.createVideoLink({
-        listingId: input.listingId,
-        actorId: actorIdFrom(request),
-        ip: requestIp(request),
-        url: input.url,
-        maxMediaPerListing: env.MEDIA_MAX_PER_LISTING,
-      });
-      if (!media) {
-        throw new AppError(
-          404,
-          "NOT_FOUND",
-          "The requested resource was not found.",
+    async (request: Request, response: Response, next: NextFunction) => {
+      try {
+        const input = videoLinkSchema.parse(request.body);
+        const media = await repository.createVideoLink({
+          listingId: input.listingId,
+          actorId: actorIdFrom(request),
+          ip: requestIp(request),
+          url: input.url,
+          maxMediaPerListing: env.MEDIA_MAX_PER_LISTING,
+        });
+        if (!media) {
+          throw new AppError(
+            404,
+            "NOT_FOUND",
+            "The requested resource was not found.",
+          );
+        }
+        const listing = await repository.findActiveListing(input.listingId);
+        await revalidateWebsite(
+          env.WEB_REVALIDATION_URL,
+          env.WEB_REVALIDATION_SECRET,
+          listing?.slug,
         );
+        response.status(201).json({ data: media });
+      } catch (error) {
+        next(error);
       }
-      const listing = await repository.findActiveListing(input.listingId);
-      await revalidateWebsite(
-        env.WEB_REVALIDATION_URL,
-        env.WEB_REVALIDATION_SECRET,
-        listing?.slug,
-      );
-      response.status(201).json({ data: media });
     },
   );
 
@@ -120,7 +126,7 @@ export function createMediaRouter(
     authenticate,
     authorizeMedia,
     csrf,
-    (request, response, next) => {
+    (request: Request, response: Response, next: NextFunction) => {
       if (request.get("content-type") !== "application/octet-stream") {
         next(
           new AppError(
@@ -131,42 +137,86 @@ export function createMediaRouter(
         );
         return;
       }
+      // Handle stream errors to prevent process crashes on client disconnect
+      request.on("error", (err: Error) => {
+        next(
+          new AppError(
+            400,
+            "UPLOAD_STREAM_ERROR",
+            "Upload stream was interrupted.",
+          ),
+        );
+      });
       next();
     },
     express.raw({
       type: "application/octet-stream",
       limit: env.MEDIA_MAX_IMAGE_BYTES,
     }),
-    async (request, response) => {
-      if (!storage) {
-        throw new AppError(
-          503,
-          "MEDIA_STORAGE_UNAVAILABLE",
-          "Media storage is not configured.",
+    ((err: unknown, _req: Request, _res: Response, next: NextFunction) => {
+      if (err && typeof err === "object" && err !== null && "type" in err && err.type === "entity.too.large") {
+        next(
+          new AppError(
+            413,
+            "PAYLOAD_TOO_LARGE",
+            `File size exceeds the maximum allowed size of ${env.MEDIA_MAX_IMAGE_BYTES} bytes.`,
+          ),
         );
+        return;
       }
-      const token = request.get("x-upload-token");
-      const contentType = request.get("x-upload-content-type");
-      if (!supportedImageMimeSchema.safeParse(contentType).success) {
-        throw new AppError(
-          400,
-          "INVALID_IMAGE",
-          "Upload a valid JPEG, PNG, or WebP image.",
+      if (err) {
+        next(
+          new AppError(
+            400,
+            "INVALID_UPLOAD",
+            "Failed to process upload stream.",
+          ),
         );
+        return;
       }
-      const result = await service.uploadImage({
-        token: token ?? "",
-        actorId: actorIdFrom(request),
-        claimedMime: contentType,
-        body: Buffer.isBuffer(request.body) ? request.body : Buffer.alloc(0),
-        ip: requestIp(request),
-      });
-      await revalidateWebsite(
-        env.WEB_REVALIDATION_URL,
-        env.WEB_REVALIDATION_SECRET,
-        result.listingSlug,
-      );
-      response.status(201).json({ data: result.data });
+      next();
+    }) as ErrorRequestHandler,
+    async (request: Request, response: Response, next: NextFunction) => {
+      try {
+        if (!storage) {
+          throw new AppError(
+            503,
+            "MEDIA_STORAGE_UNAVAILABLE",
+            "Media storage is not configured.",
+          );
+        }
+        const token = request.get("x-upload-token");
+        const contentType = request.get("x-upload-content-type");
+        if (!supportedImageMimeSchema.safeParse(contentType).success) {
+          throw new AppError(
+            400,
+            "INVALID_IMAGE",
+            "Upload a valid JPEG, PNG, or WebP image.",
+          );
+        }
+        if (!Buffer.isBuffer(request.body)) {
+          throw new AppError(
+            400,
+            "INVALID_UPLOAD",
+            "Failed to process upload body.",
+          );
+        }
+        const result = await service.uploadImage({
+          token: token ?? "",
+          actorId: actorIdFrom(request),
+          claimedMime: contentType,
+          body: request.body,
+          ip: requestIp(request),
+        });
+        await revalidateWebsite(
+          env.WEB_REVALIDATION_URL,
+          env.WEB_REVALIDATION_SECRET,
+          result.listingSlug,
+        );
+        response.status(201).json({ data: result.data });
+      } catch (error) {
+        next(error);
+      }
     },
   );
 
@@ -175,19 +225,23 @@ export function createMediaRouter(
     authenticate,
     authorizeMedia,
     csrf,
-    async (request, response) => {
-      const input = reorderMediaSchema.parse(request.body);
-      const result = await service.reorder(
-        input,
-        actorIdFrom(request),
-        requestIp(request),
-      );
-      await revalidateWebsite(
-        env.WEB_REVALIDATION_URL,
-        env.WEB_REVALIDATION_SECRET,
-        result.listingSlug,
-      );
-      response.status(200).json({ data: result.data });
+    async (request: Request, response: Response, next: NextFunction) => {
+      try {
+        const input = reorderMediaSchema.parse(request.body);
+        const result = await service.reorder(
+          input,
+          actorIdFrom(request),
+          requestIp(request),
+        );
+        await revalidateWebsite(
+          env.WEB_REVALIDATION_URL,
+          env.WEB_REVALIDATION_SECRET,
+          result.listingSlug,
+        );
+        response.status(200).json({ data: result.data });
+      } catch (error) {
+        next(error);
+      }
     },
   );
 
@@ -196,19 +250,23 @@ export function createMediaRouter(
     authenticate,
     authorizeMedia,
     csrf,
-    async (request, response) => {
-      const { id } = mediaIdParamsSchema.parse(request.params);
-      const result = await service.deleteMedia(
-        id,
-        actorIdFrom(request),
-        requestIp(request),
-      );
-      await revalidateWebsite(
-        env.WEB_REVALIDATION_URL,
-        env.WEB_REVALIDATION_SECRET,
-        result.listingSlug,
-      );
-      response.status(200).json({ data: result.data });
+    async (request: Request, response: Response, next: NextFunction) => {
+      try {
+        const { id } = mediaIdParamsSchema.parse(request.params);
+        const result = await service.deleteMedia(
+          id,
+          actorIdFrom(request),
+          requestIp(request),
+        );
+        await revalidateWebsite(
+          env.WEB_REVALIDATION_URL,
+          env.WEB_REVALIDATION_SECRET,
+          result.listingSlug,
+        );
+        response.status(200).json({ data: result.data });
+      } catch (error) {
+        next(error);
+      }
     },
   );
 

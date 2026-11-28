@@ -103,14 +103,14 @@ export function ThemeToggle({ locale, className = "" }: ThemeToggleProps) {
         isDark ? (
           <Icon
             icon={faSun}
-            size="1x"
+            size="lg"
             className="theme-toggle-icon"
             aria-hidden="true"
           />
         ) : (
           <Icon
             icon={faMoon}
-            size="1x"
+            size="lg"
             className="theme-toggle-icon"
             aria-hidden="true"
           />

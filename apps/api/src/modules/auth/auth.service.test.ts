@@ -563,6 +563,7 @@ describe("AuthService", () => {
     });
     const response = await request(app)
       .post("/api/auth/login")
+      .set("Origin", "http://localhost:3000")
       .send({ email: "nobody@example.com", password: "a-strong-password" });
 
     expect(response.status).toBe(403);

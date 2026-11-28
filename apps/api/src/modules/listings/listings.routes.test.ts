@@ -359,6 +359,7 @@ describe("listing API routes", () => {
       .patch(`/api/admin/listings/${listingId}/status`)
       .set("Authorization", `Bearer ${await tokenFor(editorId)}`)
       .set("X-Requested-With", "XMLHttpRequest")
+      .set("Origin", "http://localhost:3000")
       .send({ status: "sold" })
       .expect(200);
 
@@ -396,6 +397,7 @@ describe("listing API routes", () => {
       .patch(`/api/admin/listings/${listingId}/status`)
       .set("Authorization", `Bearer ${await tokenFor(editorId)}`)
       .set("X-Requested-With", "XMLHttpRequest")
+      .set("Origin", "http://localhost:3000")
       .send({ status: "sold" })
       .expect(200);
 
@@ -408,6 +410,7 @@ describe("listing API routes", () => {
       .delete(`/api/admin/listings/${listingId}`)
       .set("Authorization", `Bearer ${await tokenFor(editorId)}`)
       .set("X-Requested-With", "XMLHttpRequest")
+      .set("Origin", "http://localhost:3000")
       .expect(403);
   });
 });
