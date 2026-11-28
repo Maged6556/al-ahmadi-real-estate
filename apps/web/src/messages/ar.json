@@ -387,6 +387,8 @@
     "listingCode": "كود",
     "choose": "اختر خياراً",
     "error": "حدث خطأ غير متوقع.",
-    "tryAgain": "إعادة المحاولة"
+    "tryAgain": "إعادة المحاولة",
+    "specifications": "المواصفات",
+    "propertyDetailsAndSpecs": "تفاصيل ومواصفات العقار"
   }
 }

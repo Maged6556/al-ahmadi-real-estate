@@ -387,6 +387,8 @@
     "listingCode": "Code",
     "choose": "Choose an option",
     "error": "Something went wrong.",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "specifications": "SPECIFICATIONS",
+    "propertyDetailsAndSpecs": "Property Details & Specifications"
   }
 }

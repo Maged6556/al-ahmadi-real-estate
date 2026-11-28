@@ -319,8 +319,8 @@ export default async function ListingDetailPage({ params }: Props) {
           </aside>
           {specs.length > 0 && (
             <article className="detail-specs rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0F172A] p-6 sm:p-8 shadow-sm">
-              <p className="eyebrow text-xs font-semibold uppercase tracking-widest text-[#C89650] bg-[#C89650]/10 px-3 py-1 rounded-full inline-block">{messages.listings.details}</p>
-              <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-white mt-3">{text.title} — {messages.listings.details}</h2>
+              <p className="eyebrow text-xs font-semibold uppercase tracking-widest text-[#C89650] bg-[#C89650]/10 px-3 py-1 rounded-full inline-block">{messages.common.specifications}</p>
+              <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-white mt-3">{messages.common.propertyDetailsAndSpecs}</h2>
               <div className="spec-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
                 {specs.map((spec) => {
                   const { icon, unit } = getSpecIconAndUnit(spec.label, locale);
@@ -335,7 +335,7 @@ export default async function ListingDetailPage({ params }: Props) {
                       <div className="flex-1 min-w-0">
                         <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">{spec.label}</dt>
                         <dd className="text-base font-semibold text-[#0F172A] dark:text-white mt-0.5">
-                          {unit ? `${spec.value} {unit}` : spec.value}
+                          {unit ? `${spec.value} ${unit}` : spec.value}
                         </dd>
                       </div>
                     </div>
