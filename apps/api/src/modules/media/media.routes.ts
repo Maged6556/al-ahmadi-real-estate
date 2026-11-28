@@ -138,7 +138,9 @@ export function createMediaRouter(
         return;
       }
       // Handle stream errors to prevent process crashes on client disconnect
-      request.on("error", (err: Error) => {
+      request.on("error", (_err: Error) => {
+        // Stream error handled via next() below
+        void _err;
         next(
           new AppError(
             400,

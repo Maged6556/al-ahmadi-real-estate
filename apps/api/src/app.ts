@@ -36,7 +36,6 @@ import {
   type DashboardRepository,
 } from "./modules/admin/dashboard.repository.js";
 import { createDashboardRouter } from "./modules/admin/dashboard.routes.js";
-import { requireCsrfHeaders } from "./middleware/csrf.js";
 
 function validateCloudinaryConfig(env: Pick<ApiEnv, "CLOUDINARY_CLOUD_NAME" | "CLOUDINARY_API_KEY" | "CLOUDINARY_API_SECRET">): {
   cloudName: string;
