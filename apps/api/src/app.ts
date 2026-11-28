@@ -139,7 +139,7 @@ export function createApp(
         if (!origin || allowed.includes(origin) || isLocalhost) {
           callback(null, true);
         } else {
-          callback(new Error("Not allowed by CORS"));
+          callback(null, false);
         }
       },
       credentials: true,
