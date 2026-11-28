@@ -72,20 +72,24 @@ export class CloudinaryStorage implements StorageProvider {
           signal: AbortSignal.timeout(20_000),
         },
       );
-    } catch {
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Network error";
       throw new AppError(
         502,
         "MEDIA_STORAGE_UNAVAILABLE",
-        "Media storage is temporarily unavailable.",
+        `Media storage is temporarily unavailable: ${message}`,
       );
     }
 
     const payload: unknown = await response.json().catch(() => null);
     if (!response.ok || !isRecord(payload)) {
+      const errorDetail = isRecord(payload) && typeof payload.error === "object" && payload.error !== null && "message" in payload.error
+        ? String(payload.error.message)
+        : `HTTP ${response.status}: ${response.statusText}`;
       throw new AppError(
         502,
         "MEDIA_STORAGE_FAILED",
-        "The image could not be stored.",
+        `The image could not be stored: ${errorDetail}`,
       );
     }
 
@@ -142,11 +146,12 @@ export class CloudinaryStorage implements StorageProvider {
           signal: AbortSignal.timeout(10_000),
         },
       );
-    } catch {
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Network error";
       throw new AppError(
         502,
         "MEDIA_STORAGE_UNAVAILABLE",
-        "Media storage is temporarily unavailable.",
+        `Media storage is temporarily unavailable: ${message}`,
       );
     }
 
@@ -156,10 +161,13 @@ export class CloudinaryStorage implements StorageProvider {
       !isRecord(payload) ||
       !["ok", "not found"].includes(String(payload.result))
     ) {
+      const errorDetail = isRecord(payload) && typeof payload.error === "object" && payload.error !== null && "message" in payload.error
+        ? String(payload.error.message)
+        : `HTTP ${response.status}: ${response.statusText}`;
       throw new AppError(
         502,
         "MEDIA_STORAGE_DELETE_FAILED",
-        "The image could not be removed from media storage.",
+        `The image could not be removed from media storage: ${errorDetail}`,
       );
     }
   }
