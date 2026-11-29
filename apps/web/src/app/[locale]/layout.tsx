@@ -3,6 +3,7 @@ import { Cairo, IBM_Plex_Sans_Arabic, Plus_Jakarta_Sans } from "next/font/google
 import { SiteFooter } from "../../components/site-footer";
 import { SiteHeader } from "../../components/site-header";
 import { CookieConsent } from "../../components/cookie-consent";
+import { AdSenseAuto } from "../../components/adsense";
 import { requireLocale } from "../../lib/route-locale";
 import { getCspNonce } from "../../lib/csp";
 import { getServerAuth } from "../../lib/auth-server";
@@ -133,6 +134,9 @@ export default async function LocaleLayout({
         </a>
         <SiteHeader locale={locale} account={account} />
         {children}
+        <div className="container" style={{ marginTop: "32px", marginBottom: "32px" }}>
+          <AdSenseAuto slot="2429749332" />
+        </div>
         <SiteFooter locale={locale} />
         <CookieConsent locale={locale} />
       </body>
