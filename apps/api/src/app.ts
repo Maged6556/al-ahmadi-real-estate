@@ -36,6 +36,7 @@ import {
   type DashboardRepository,
 } from "./modules/admin/dashboard.repository.js";
 import { createDashboardRouter } from "./modules/admin/dashboard.routes.js";
+import { createAdsenseRouter } from "./modules/adsense/adsense.routes.js";
 
 function validateCloudinaryConfig(env: Pick<ApiEnv, "CLOUDINARY_CLOUD_NAME" | "CLOUDINARY_API_KEY" | "CLOUDINARY_API_SECRET">): {
   cloudName: string;
@@ -261,6 +262,8 @@ export function createApp(
       mediaStorage,
     ),
   );
+
+  app.use("/api/adsense", createAdsenseRouter());
 
   app.use("/api", (_request, _response, next) => {
     next(
