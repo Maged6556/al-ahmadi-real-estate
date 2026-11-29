@@ -113,6 +113,11 @@ export default async function LocaleLayout({
             __html: `(function(){try{var t=localStorage.getItem('theme');var m=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(!t&&m)){document.documentElement.setAttribute('data-theme','dark');}else{document.documentElement.setAttribute('data-theme','light');}}catch(e){}})();`,
           }}
         />
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5334818925117168"
+          crossOrigin="anonymous"
+        />
         <link rel="preconnect" href="https://res.cloudinary.com" />
         <script
           nonce={nonce}
