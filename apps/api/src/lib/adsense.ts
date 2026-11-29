@@ -112,8 +112,8 @@ export async function generateReport(
 }
 
 export async function getSavedReport(tokens: TokenData, reportName: string) {
-  const adsense = getAdsenseClient(tokens) as any;
-  const response = await adsense.accounts.reports.saved.get({
+  const adsense = getAdsenseClient(tokens);
+  const response = await (adsense.accounts.reports.saved.get as (params: { name: string }) => Promise<{ data: unknown }>)({
     name: reportName,
   });
   return response.data;
