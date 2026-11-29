@@ -113,7 +113,8 @@ export async function generateReport(
 
 export async function getSavedReport(tokens: TokenData, reportName: string) {
   const adsense = getAdsenseClient(tokens);
-  const response = await (adsense.accounts.reports.saved.get as (params: { name: string }) => Promise<{ data: unknown }>)({
+  // @ts-expect-error - googleapis types missing get method on saved reports
+  const response = await adsense.accounts.reports.saved.get({
     name: reportName,
   });
   return response.data;
