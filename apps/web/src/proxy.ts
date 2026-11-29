@@ -9,8 +9,10 @@ function generateNonce(): string {
 }
 
 function buildCspHeader(nonce: string): string {
-  const scriptSources = ["'self'", `'nonce-${nonce}'`];
-  const connectSources = ["'self'", "https:"];
+  const scriptSources = ["'self'", `'nonce-${nonce}'`, "https://pagead2.googlesyndication.com", "https://tpc.googlesyndication.com", "https://www.googletagservices.com", "https://adservice.google.com"];
+  const connectSources = ["'self'", "https:", "https://pagead2.googlesyndication.com", "https://adservice.google.com", "https://googleads.g.doubleclick.net"];
+  const frameSources = ["'self'", "https://googleads.g.doubleclick.net", "https://tpc.googlesyndication.com", "https://www.google.com"];
+  const imgSources = ["'self'", "data:", "https:", "https://pagead2.googlesyndication.com", "https://www.google.com", "https://googleads.g.doubleclick.net"];
   if (process.env.NODE_ENV === "development") {
     scriptSources.push("'unsafe-eval'");
     connectSources.push("http://localhost:*", "http://127.0.0.1:*");
@@ -19,10 +21,12 @@ function buildCspHeader(nonce: string): string {
   return [
     "default-src 'self'",
     `script-src ${scriptSources.join(" ")}`,
+    `script-src-elem ${scriptSources.join(" ")}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: https:",
+    `img-src ${imgSources.join(" ")}`,
     "font-src 'self'",
     `connect-src ${connectSources.join(" ")}`,
+    `frame-src ${frameSources.join(" ")}`,
     "frame-ancestors 'none'",
     "base-uri 'none'",
     "form-action 'self'",
