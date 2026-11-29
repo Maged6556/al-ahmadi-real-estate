@@ -67,9 +67,10 @@ export function LifecycleForm({
     setFeedback(null);
     try {
       const response = await fetch(
-        `${apiBase.replace(/\/+$/, "")}/api/auth/${path}`,
+        `/api/auth/${path}`,
         {
           method: "POST",
+          credentials: "include",
           headers: {
             "content-type": "application/json",
             "x-requested-with": "XMLHttpRequest",
