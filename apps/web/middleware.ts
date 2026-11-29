@@ -3,8 +3,6 @@ import { NextRequest, NextResponse } from "next/server";
 const CSP_NONCE_HEADER = "x-csp-nonce";
 const CSP_REPORT_ENDPOINT = "/api/csp-report";
 
-const LOGIN_PATHS = ["/ar/login", "/en/login"];
-
 function generateNonce(): string {
   const array = new Uint8Array(16);
   crypto.getRandomValues(array);
@@ -16,7 +14,7 @@ function buildCspHeader(nonce: string): string {
   const connectSources = ["'self'", "https:", "https://pagead2.googlesyndication.com", "https://adservice.google.com", "https://googleads.g.doubleclick.net"];
   const frameSources = ["'self'", "https://googleads.g.doubleclick.net", "https://tpc.googlesyndication.com", "https://www.google.com", "https://ep2.adtrafficquality.google", "https://*.adtrafficquality.google"];
   const imgSources = ["'self'", "data:", "https:", "https://pagead2.googlesyndication.com", "https://www.google.com", "https://googleads.g.doubleclick.net"];
-  const childSources = ["'self'", "https://googleads.g.doubleclick.net", "https://tpc.googlesyndication.com"];
+  const childSources = ["'self'", "https://googleads.doubleclick.net", "https://tpc.googlesyndication.com"];
   const workerSources = ["'self'"];
 
   if (process.env.NODE_ENV === "development") {
@@ -57,18 +55,18 @@ export async function middleware(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
 
-  const isLoginPath = LOGIN_PATHS.some((path) => pathname.startsWith(path));
-
-  // Redirect authenticated users away from login page
-  if (isLoginPath) {
-    const loginLocale = pathname.startsWith("/ar") ? "ar" : "en";
-    const next = request.nextUrl.searchParams.get("next") ?? `/${loginLocale}/admin`;
-    const response = NextResponse.redirect(new URL(next, request.url));
+  // Skip auth pages - let them render without middleware redirects
+  const isAuthPath = ["/ar/login", "/en/login", "/ar/register", "/en/register", "/ar/verify-email", "/en/verify-email", "/ar/forgot-password", "/en/forgot-password", "/ar/reset-password", "/en/reset-password"].some(p => pathname.startsWith(p));
+  if (isAuthPath) {
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set(CSP_NONCE_HEADER, nonce);
+    requestHeaders.set(cspHeaderName, cspHeader);
+    const response = NextResponse.next({ request: { headers: requestHeaders } });
     response.headers.set(cspHeaderName, cspHeader);
     return response;
   }
 
-  // Handle root and /admin redirects
+  // Handle root and /admin redirects only
   if (pathname === "/" || pathname === "/admin") {
     const destination = pathname === "/admin" ? `/${locale}/admin` : `/${locale}`;
     const response = NextResponse.redirect(new URL(destination, request.url));
@@ -99,6 +97,7 @@ export const config = {
   matcher: [
     "/",
     "/admin",
-    "/:locale/:path*",
+    "/ar/:path*",
+    "/en/:path*",
   ],
 };
