@@ -150,7 +150,11 @@ export function AdminDashboard({ locale }: { locale: Locale }) {
           className="button button-outline"
         >
           {messages.admin.listings}{" "}
-          <Icon icon={locale === "ar" ? faArrowLeft : faArrowRight} size="xs" aria-hidden="true" />
+          <Icon
+            icon={locale === "ar" ? faArrowLeft : faArrowRight}
+            size="xs"
+            aria-hidden="true"
+          />
         </Link>
       </section>
     </div>

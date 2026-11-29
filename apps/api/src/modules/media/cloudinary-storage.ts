@@ -85,9 +85,18 @@ export class CloudinaryStorage implements StorageProvider {
     if (!response.ok || !isRecord(payload)) {
       let errorDetail = `HTTP ${response.status}: ${response.statusText}`;
       if (isRecord(payload)) {
-        if (typeof payload.error === "object" && payload.error !== null && "message" in payload.error) {
+        if (
+          typeof payload.error === "object" &&
+          payload.error !== null &&
+          "message" in payload.error
+        ) {
           errorDetail = String(payload.error.message);
-        } else if ("error" in payload && typeof payload.error === "object" && payload.error !== null && "message" in payload.error) {
+        } else if (
+          "error" in payload &&
+          typeof payload.error === "object" &&
+          payload.error !== null &&
+          "message" in payload.error
+        ) {
           errorDetail = String(payload.error.message);
         } else if ("message" in payload) {
           errorDetail = String(payload.message);
@@ -168,9 +177,13 @@ export class CloudinaryStorage implements StorageProvider {
       !isRecord(payload) ||
       !["ok", "not found"].includes(String(payload.result))
     ) {
-      const errorDetail = isRecord(payload) && typeof payload.error === "object" && payload.error !== null && "message" in payload.error
-        ? String(payload.error.message)
-        : `HTTP ${response.status}: ${response.statusText}`;
+      const errorDetail =
+        isRecord(payload) &&
+        typeof payload.error === "object" &&
+        payload.error !== null &&
+        "message" in payload.error
+          ? String(payload.error.message)
+          : `HTTP ${response.status}: ${response.statusText}`;
       throw new AppError(
         502,
         "MEDIA_STORAGE_DELETE_FAILED",

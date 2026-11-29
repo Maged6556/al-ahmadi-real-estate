@@ -27,9 +27,7 @@ const apartmentDetailsSchema = z
     totalFloors: optionalIntSchema,
     finishingType: finishingTypeSchema,
     elevator: yesNoSchema,
-    utilities: z
-      .array(z.enum(["electricity", "water", "gas"]))
-      .optional(),
+    utilities: z.array(z.enum(["electricity", "water", "gas"])).optional(),
   })
   .strip();
 
@@ -61,7 +59,9 @@ const buildingDetailsSchema = z
     totalUnits: optionalIntSchema,
     commercialShops: optionalIntSchema,
     elevator: yesNoSchema,
-    buildingStatus: z.enum(["licensed", "under_construction", "ready"]).optional(),
+    buildingStatus: z
+      .enum(["licensed", "under_construction", "ready"])
+      .optional(),
     incomeYield: optionalNonNegativeSchema,
   })
   .strip();
@@ -153,40 +153,45 @@ const listingFieldsSchema = z.object({
   bathrooms: z.number().int().min(0).max(100).nullable().optional(),
   floor: z.number().int().min(-10).max(300).nullable().optional(),
   features: listingFeaturesSchema,
-  details: z
-    .preprocess(
-      (value) => (value === undefined ? undefined : value),
-      z.record(z.string(), z.any()).nullable().optional(),
-    ),
+  details: z.preprocess(
+    (value) => (value === undefined ? undefined : value),
+    z.record(z.string(), z.any()).nullable().optional(),
+  ),
 });
 
 export const createListingSchema = listingFieldsSchema
   .extend({ features: listingFeaturesSchema.default([]) })
-  .refine((value) => {
-    const details = value.details;
-    if (!details) return true;
-    const schema = detailSchemas[value.type];
-    if (!schema) return true;
-    return schema.safeParse(details).success;
-  }, {
-    message: "Invalid property details for the selected property type.",
-    path: ["details"],
-  })
+  .refine(
+    (value) => {
+      const details = value.details;
+      if (!details) return true;
+      const schema = detailSchemas[value.type];
+      if (!schema) return true;
+      return schema.safeParse(details).success;
+    },
+    {
+      message: "Invalid property details for the selected property type.",
+      path: ["details"],
+    },
+  )
   .strict();
 
 export const updateListingSchema = listingFieldsSchema
   .partial()
-  .refine((value) => {
-    const details = value.details;
-    if (!details) return true;
-    if (value.type === undefined) return true;
-    const schema = detailSchemas[value.type];
-    if (!schema) return true;
-    return schema.safeParse(details).success;
-  }, {
-    message: "Invalid property details for the selected property type.",
-    path: ["details"],
-  })
+  .refine(
+    (value) => {
+      const details = value.details;
+      if (!details) return true;
+      if (value.type === undefined) return true;
+      const schema = detailSchemas[value.type];
+      if (!schema) return true;
+      return schema.safeParse(details).success;
+    },
+    {
+      message: "Invalid property details for the selected property type.",
+      path: ["details"],
+    },
+  )
   .strict()
   .refine((value) => Object.keys(value).length > 0, {
     message: "At least one listing field must be provided.",

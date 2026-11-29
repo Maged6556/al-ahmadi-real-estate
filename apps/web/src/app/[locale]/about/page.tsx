@@ -17,9 +17,10 @@ export async function generateMetadata({
   const { locale } = await params;
   return {
     title: locale === "ar" ? "من نحن" : "About us",
-    description: locale === "ar"
-      ? "تعرف على الأحمدى للتسويق العقاري، خبرتنا في السوق العقاري، والتزامنا بخدمة شخصية وموثوقة."
-      : "Learn about Al-ahmadi Real Estate Marketing, our market expertise, and our commitment to personal and reliable service.",
+    description:
+      locale === "ar"
+        ? "تعرف على الأحمدى للتسويق العقاري، خبرتنا في السوق العقاري، والتزامنا بخدمة شخصية وموثوقة."
+        : "Learn about Al-ahmadi Real Estate Marketing, our market expertise, and our commitment to personal and reliable service.",
     alternates: {
       canonical: `/${locale}/about`,
       languages: {
@@ -52,7 +53,11 @@ export default async function AboutPage({
               className="button button-primary"
             >
               {messages.home.browse}
-              <Icon icon={locale === "ar" ? faArrowLeft : faArrowRight} size="xs" aria-hidden="true" />
+              <Icon
+                icon={locale === "ar" ? faArrowLeft : faArrowRight}
+                size="xs"
+                aria-hidden="true"
+              />
             </Link>
           </div>
           <div className="about-visual" aria-hidden="true">

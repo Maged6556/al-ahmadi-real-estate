@@ -36,10 +36,7 @@ export function proxy(request: NextRequest) {
   const cspHeader = buildCspHeader(nonce);
   const pathname = request.nextUrl.pathname;
 
-  if (
-    pathname === "/" ||
-    pathname === "/admin"
-  ) {
+  if (pathname === "/" || pathname === "/admin") {
     const destination =
       pathname === "/admin" ? `/${locale}/admin` : `/${locale}`;
     const response = NextResponse.redirect(new URL(destination, request.url));

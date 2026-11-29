@@ -38,7 +38,12 @@ import {
 import { createDashboardRouter } from "./modules/admin/dashboard.routes.js";
 import { createAdsenseRouter } from "./modules/adsense/adsense.routes.js";
 
-function validateCloudinaryConfig(env: Pick<ApiEnv, "CLOUDINARY_CLOUD_NAME" | "CLOUDINARY_API_KEY" | "CLOUDINARY_API_SECRET">): {
+function validateCloudinaryConfig(
+  env: Pick<
+    ApiEnv,
+    "CLOUDINARY_CLOUD_NAME" | "CLOUDINARY_API_KEY" | "CLOUDINARY_API_SECRET"
+  >,
+): {
   cloudName: string;
   apiKey: string;
   apiSecret: string;
@@ -136,7 +141,9 @@ export function createApp(
           .filter(Boolean);
         const isLocalhost =
           origin &&
-          /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/.test(origin);
+          /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/.test(
+            origin,
+          );
         if (!origin || allowed.includes(origin) || isLocalhost) {
           callback(null, true);
         } else {
@@ -162,7 +169,9 @@ export function createApp(
   const isAllowedOrigin = (origin: string | undefined) => {
     if (!origin) return false;
     if (corsOrigins.includes(origin)) return true;
-    return /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/.test(origin);
+    return /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/.test(
+      origin,
+    );
   };
   app.use(
     "/api",
@@ -175,12 +184,13 @@ export function createApp(
       response.setHeader("Cache-Control", "no-store");
       const origin = request.get("origin");
       const requestedWith = request.get("x-requested-with");
-      if (
-        !isAllowedOrigin(origin) ||
-        requestedWith !== "XMLHttpRequest"
-      ) {
+      if (!isAllowedOrigin(origin) || requestedWith !== "XMLHttpRequest") {
         next(
-          new AppError(403, "CSRF_REJECTED", "Request origin could not be verified."),
+          new AppError(
+            403,
+            "CSRF_REJECTED",
+            "Request origin could not be verified.",
+          ),
         );
         return;
       }

@@ -19,14 +19,18 @@ import {
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getListing, localizedListingText, listingSpecs } from "../../../../lib/api";
+import {
+  getListing,
+  localizedListingText,
+  listingSpecs,
+} from "../../../../lib/api";
 import { getMessages } from "../../../../lib/i18n";
 import { buildListingWhatsAppUrl } from "../../../../lib/whatsapp";
 import { requireLocale } from "../../../../lib/route-locale";
 
-function getSpecIconAndUnit(
-  label: string,
-): { icon: import("@fortawesome/fontawesome-svg-core").IconDefinition } {
+function getSpecIconAndUnit(label: string): {
+  icon: import("@fortawesome/fontawesome-svg-core").IconDefinition;
+} {
   const labelLower = label.toLowerCase();
 
   if (labelLower.includes("area") || labelLower.includes("المساحة")) {
@@ -44,16 +48,28 @@ function getSpecIconAndUnit(
   if (labelLower.includes("unit sub") || labelLower.includes("نوع الوحدة")) {
     return { icon: faHouseChimney };
   }
-  if (labelLower.includes("garden") || labelLower.includes("حديقة") || labelLower.includes("رووف") || labelLower.includes("roof")) {
+  if (
+    labelLower.includes("garden") ||
+    labelLower.includes("حديقة") ||
+    labelLower.includes("رووف") ||
+    labelLower.includes("roof")
+  ) {
     return { icon: faSeedling };
   }
   if (labelLower.includes("finish") || labelLower.includes("تشطيب")) {
     return { icon: faPaintRoller };
   }
-  if (labelLower.includes("private") || labelLower.includes("مدخل") || labelLower.includes("entrance")) {
+  if (
+    labelLower.includes("private") ||
+    labelLower.includes("مدخل") ||
+    labelLower.includes("entrance")
+  ) {
     return { icon: faDoorOpen };
   }
-  if (labelLower.includes("land") && labelLower.includes("area") || labelLower.includes("مساحة الأرض")) {
+  if (
+    (labelLower.includes("land") && labelLower.includes("area")) ||
+    labelLower.includes("مساحة الأرض")
+  ) {
     return { icon: faRulerCombined };
   }
   if (labelLower.includes("built") || labelLower.includes("المساحة المبنية")) {
@@ -62,10 +78,18 @@ function getSpecIconAndUnit(
   if (labelLower.includes("garden") || labelLower.includes("حديقة")) {
     return { icon: faSeedling };
   }
-  if (labelLower.includes("pool") || labelLower.includes("سباحة") || labelLower.includes("سباحة")) {
+  if (
+    labelLower.includes("pool") ||
+    labelLower.includes("سباحة") ||
+    labelLower.includes("سباحة")
+  ) {
     return { icon: faHouse };
   }
-  if (labelLower.includes("garage") || labelLower.includes("مرآب") || labelLower.includes("مواقف")) {
+  if (
+    labelLower.includes("garage") ||
+    labelLower.includes("مرآب") ||
+    labelLower.includes("مواقف")
+  ) {
     return { icon: faHouse };
   }
   if (labelLower.includes("unit") || labelLower.includes("وحدة")) {
@@ -86,13 +110,20 @@ function getSpecIconAndUnit(
   if (labelLower.includes("utilities") || labelLower.includes("مرافق")) {
     return { icon: faBuilding };
   }
-  if (labelLower.includes("total") && (labelLower.includes("unit") || labelLower.includes("وحدة"))) {
+  if (
+    labelLower.includes("total") &&
+    (labelLower.includes("unit") || labelLower.includes("وحدة"))
+  ) {
     return { icon: faHouse };
   }
   if (labelLower.includes("commercial") || labelLower.includes("تجاري")) {
     return { icon: faBuilding };
   }
-  if (labelLower.includes("income") || labelLower.includes("عائد") || labelLower.includes("yield")) {
+  if (
+    labelLower.includes("income") ||
+    labelLower.includes("عائد") ||
+    labelLower.includes("yield")
+  ) {
     return { icon: faBuilding };
   }
   if (labelLower.includes("status") || labelLower.includes("حالة")) {
@@ -172,7 +203,12 @@ export default async function ListingDetailPage({ params }: Props) {
     <main id="main-content" className="page-main detail-page">
       <div className="container">
         <Link href={`/${locale}/listings`} className="back-link">
-          <Icon icon={locale === "ar" ? faArrowRight : faArrowLeft} size="xs" className="back-arrow-icon" aria-hidden="true" />
+          <Icon
+            icon={locale === "ar" ? faArrowRight : faArrowLeft}
+            size="xs"
+            className="back-arrow-icon"
+            aria-hidden="true"
+          />
           {messages.detail.back}
         </Link>
 
@@ -236,7 +272,12 @@ export default async function ListingDetailPage({ params }: Props) {
             </p>
             <h1>{text.title}</h1>
             <p className="detail-location">
-              <Icon icon={faLocationPin} size="xs" className="location-icon" aria-hidden="true" />
+              <Icon
+                icon={faLocationPin}
+                size="xs"
+                className="location-icon"
+                aria-hidden="true"
+              />
               {listing.city}
               {listing.district ? `، ${listing.district}` : ""}
             </p>
@@ -266,10 +307,10 @@ export default async function ListingDetailPage({ params }: Props) {
               rel="noopener noreferrer"
               className="button button-whatsapp detail-contact"
             >
-            <span aria-hidden="true">
-              <Icon icon={faWhatsapp} size="1x" />
-            </span>
-            {listing.status === "available"
+              <span aria-hidden="true">
+                <Icon icon={faWhatsapp} size="1x" />
+              </span>
+              {listing.status === "available"
                 ? messages.detail.whatsappAvailable
                 : messages.detail.whatsappUnavailable}
             </a>
@@ -318,17 +359,18 @@ export default async function ListingDetailPage({ params }: Props) {
           {specs.length > 0 && (
             <article className="detail-specs-section" dir="rtl">
               <div className="detail-specs-header">
-                <p className="eyebrow text-xs font-semibold uppercase tracking-widest text-[#C89650] bg-[#C89650]/10 px-3 py-1 rounded-full inline-block">{messages.common.specifications}</p>
-                <h2 className="text-xl sm:text-2xl font-bold text-white mt-3">{messages.common.propertyDetailsAndSpecs}</h2>
+                <p className="eyebrow text-xs font-semibold uppercase tracking-widest text-[#C89650] bg-[#C89650]/10 px-3 py-1 rounded-full inline-block">
+                  {messages.common.specifications}
+                </p>
+                <h2 className="text-xl sm:text-2xl font-bold text-white mt-3">
+                  {messages.common.propertyDetailsAndSpecs}
+                </h2>
               </div>
               <div className="detail-specs-grid">
                 {specs.map((spec) => {
                   const { icon } = getSpecIconAndUnit(spec.label);
                   return (
-                    <div
-                      key={spec.label}
-                      className="detail-spec-card"
-                    >
+                    <div key={spec.label} className="detail-spec-card">
                       <div className="detail-spec-icon" aria-hidden="true">
                         <Icon icon={icon} size="1x" />
                       </div>

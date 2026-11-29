@@ -1855,12 +1855,12 @@ p {
 
 /* Icon size tokens (em-based, scales with parent font-size) */
 :root {
-  --icon-xs: 0.75em;   /* ~12px at 16px base */
-  --icon-sm: 0.875em;  /* ~14px */
-  --icon-md: 1em;      /* ~16px */
-  --icon-lg: 1.25em;   /* ~20px */
-  --icon-xl: 1.5em;    /* ~24px */
-  --icon-2xl: 2em;     /* ~32px */
+  --icon-xs: 0.75em; /* ~12px at 16px base */
+  --icon-sm: 0.875em; /* ~14px */
+  --icon-md: 1em; /* ~16px */
+  --icon-lg: 1.25em; /* ~20px */
+  --icon-xl: 1.5em; /* ~24px */
+  --icon-2xl: 2em; /* ~32px */
 }
 
 /* Inline & button icons (14px–16px at default 16px base) */
@@ -2454,24 +2454,24 @@ p {
   }
 
   [data-theme="dark"] .about-visual-circle {
-  border-color: rgb(223 177 91 / 25%);
-  background: rgb(15 23 42 / 75%);
-  box-shadow:
-    0 0 0 24px rgb(15 23 42 / 45%),
-    0 0 0 48px rgb(15 23 42 / 25%);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .about-visual-circle {
     border-color: rgb(223 177 91 / 25%);
     background: rgb(15 23 42 / 75%);
     box-shadow:
       0 0 0 24px rgb(15 23 42 / 45%),
       0 0 0 48px rgb(15 23 42 / 25%);
   }
-}
 
-.about-visual-circle span {
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .about-visual-circle {
+      border-color: rgb(223 177 91 / 25%);
+      background: rgb(15 23 42 / 75%);
+      box-shadow:
+        0 0 0 24px rgb(15 23 42 / 45%),
+        0 0 0 48px rgb(15 23 42 / 25%);
+    }
+  }
+
+  .about-visual-circle span {
     font-size: 55px;
   }
 

@@ -35,9 +35,8 @@ export function AccountCenter({
   const [user, setUser] = useState<AccountUser | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
-  const [mustChangePassword, setMustChangePassword] = useState(
-    forcePasswordChange,
-  );
+  const [mustChangePassword, setMustChangePassword] =
+    useState(forcePasswordChange);
   const [resendPending, setResendPending] = useState(false);
 
   useEffect(() => {
@@ -47,7 +46,9 @@ export function AccountCenter({
         if (!response.ok) {
           if (response.status === 401 || response.status === 403) {
             if (active) {
-              router.replace(`/${locale}/login?next=${encodeURIComponent(pathname)}`);
+              router.replace(
+                `/${locale}/login?next=${encodeURIComponent(pathname)}`,
+              );
             }
             return;
           }

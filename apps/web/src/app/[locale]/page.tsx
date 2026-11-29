@@ -46,27 +46,30 @@ const categories: {
   { type: "building", icon: <Icon icon={faBuilding} size="lg" /> },
   { type: "residential_unit", icon: <Icon icon={faHouse} size="lg" /> },
   { type: "villa", icon: <Icon icon={faHouse} size="lg" /> },
-  { type: "land", icon: (
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="land-icon"
-    >
-      <path d="M4 4h16v16H4z" />
-      <path d="M4 4l16 16" />
-      <circle cx="4" cy="4" r="1" fill="currentColor" />
-      <circle cx="20" cy="4" r="1" fill="currentColor" />
-      <circle cx="4" cy="20" r="1" fill="currentColor" />
-      <circle cx="20" cy="20" r="1" fill="currentColor" />
-    </svg>
-  ) },
+  {
+    type: "land",
+    icon: (
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="land-icon"
+      >
+        <path d="M4 4h16v16H4z" />
+        <path d="M4 4l16 16" />
+        <circle cx="4" cy="4" r="1" fill="currentColor" />
+        <circle cx="20" cy="4" r="1" fill="currentColor" />
+        <circle cx="4" cy="20" r="1" fill="currentColor" />
+        <circle cx="20" cy="20" r="1" fill="currentColor" />
+      </svg>
+    ),
+  },
 ];
 
 export default async function HomePage({
@@ -101,7 +104,11 @@ export default async function HomePage({
                 className="button button-primary"
               >
                 {messages.home.browse}
-                <Icon icon={locale === "ar" ? faArrowLeft : faArrowRight} size="sm" aria-hidden="true" />
+                <Icon
+                  icon={locale === "ar" ? faArrowLeft : faArrowRight}
+                  size="sm"
+                  aria-hidden="true"
+                />
               </Link>
               <Link
                 href={`/${locale}/contact`}
@@ -111,7 +118,12 @@ export default async function HomePage({
               </Link>
             </div>
             <div className="hero-proof">
-              <Icon icon={faStar} size="sm" className="proof-icon" aria-hidden="true" />
+              <Icon
+                icon={faStar}
+                size="sm"
+                className="proof-icon"
+                aria-hidden="true"
+              />
               <span>{messages.home.experience}</span>
             </div>
           </div>
@@ -162,7 +174,11 @@ export default async function HomePage({
             </div>
             <Link href={`/${locale}/listings`} className="text-link">
               {messages.home.allListings}
-              <Icon icon={locale === "ar" ? faArrowLeft : faArrowRight} size="xs" aria-hidden="true" />
+              <Icon
+                icon={locale === "ar" ? faArrowLeft : faArrowRight}
+                size="xs"
+                aria-hidden="true"
+              />
             </Link>
           </div>
           <div className="category-grid">
@@ -197,7 +213,11 @@ export default async function HomePage({
             </div>
             <Link href={`/${locale}/listings`} className="text-link">
               {messages.home.allListings}
-              <Icon icon={locale === "ar" ? faArrowLeft : faArrowRight} size="xs" aria-hidden="true" />
+              <Icon
+                icon={locale === "ar" ? faArrowLeft : faArrowRight}
+                size="xs"
+                aria-hidden="true"
+              />
             </Link>
           </div>
           {!listingsAvailable ? (

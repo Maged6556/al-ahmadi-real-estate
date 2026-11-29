@@ -43,10 +43,7 @@ export function SiteHeader({
           />
           <span className="brand-name">{messages.brand}</span>
         </Link>
-        <nav
-          className="main-nav"
-          aria-label={messages.nav.mainNav}
-        >
+        <nav className="main-nav" aria-label={messages.nav.mainNav}>
           <Link href={`/${locale}`}>{messages.nav.home}</Link>
           <Link href={`/${locale}/listings`}>{messages.nav.listings}</Link>
           <Link href={`/${locale}/about`}>{messages.nav.about}</Link>

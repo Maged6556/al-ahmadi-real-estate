@@ -32,7 +32,10 @@ export default async function AccountPage({
         <p className="eyebrow">{copy.title}</p>
         <h1>{copy.title}</h1>
       </div>
-      <AccountCenter locale={locale} forcePasswordChange={forcePasswordChange === "true"} />
+      <AccountCenter
+        locale={locale}
+        forcePasswordChange={forcePasswordChange === "true"}
+      />
     </main>
   );
 }

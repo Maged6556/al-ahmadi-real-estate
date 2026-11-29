@@ -88,7 +88,9 @@ function listingFields(listing: AdminListing): FormFields {
   const details: Record<string, string> = {};
   if (listing.details) {
     for (const [key, value] of Object.entries(listing.details)) {
-      details[key] = Array.isArray(value) ? value.join(",") : String(value ?? "");
+      details[key] = Array.isArray(value)
+        ? value.join(",")
+        : String(value ?? "");
     }
   }
   return {
@@ -193,17 +195,25 @@ export function AdminListingEditor({
     ].filter((key) => alwaysShown.has(key) || gated.has(key));
   }, [fields.type]);
 
-  function setField<Key extends keyof FormFields>(key: Key, value: FormFields[Key]) {
+  function setField<Key extends keyof FormFields>(
+    key: Key,
+    value: FormFields[Key],
+  ) {
     setFields((current) => ({ ...current, [key]: value }));
   }
 
   function setDetail(key: string, value: string) {
-    setFields((current) => ({ ...current, details: { ...current.details, [key]: value } }));
+    setFields((current) => ({
+      ...current,
+      details: { ...current.details, [key]: value },
+    }));
   }
 
   function toggleCheckbox(key: string, value: string) {
     setFields((current) => {
-      const currentValues = (current.details[key] ?? "").split(",").filter(Boolean);
+      const currentValues = (current.details[key] ?? "")
+        .split(",")
+        .filter(Boolean);
       const next = currentValues.includes(value)
         ? currentValues.filter((v) => v !== value)
         : [...currentValues, value];
@@ -272,7 +282,11 @@ export function AdminListingEditor({
     for (const field of typeConfig.fields) {
       const value = fields.details[field.key] ?? "";
       if (field.required && !validateField(field.key, value, true)) continue;
-      if (field.inputType === "number" && !validateNumber(field.key, value, field.min)) continue;
+      if (
+        field.inputType === "number" &&
+        !validateNumber(field.key, value, field.min)
+      )
+        continue;
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -304,9 +318,7 @@ export function AdminListingEditor({
       bathrooms: visibleGated.has("bathrooms")
         ? optionalNumber(fields.bathrooms)
         : null,
-      floor: visibleGated.has("floor")
-        ? optionalNumber(fields.floor)
-        : null,
+      floor: visibleGated.has("floor") ? optionalNumber(fields.floor) : null,
       features: fields.features
         .split("\n")
         .map((feature) => feature.trim())
@@ -405,10 +417,7 @@ export function AdminListingEditor({
             {field.options?.map((option) => {
               const checked = value.split(",").includes(option.value);
               return (
-                <span
-                  key={option.value}
-                  className="admin-checkbox"
-                >
+                <span key={option.value} className="admin-checkbox">
                   <input
                     type="checkbox"
                     checked={checked}
@@ -475,10 +484,14 @@ export function AdminListingEditor({
       </div>
 
       {error && (
-        <div className="inline-error" role="alert">{error}</div>
+        <div className="inline-error" role="alert">
+          {error}
+        </div>
       )}
       {success && (
-        <p className="form-feedback form-success" role="status">{success}</p>
+        <p className="form-feedback form-success" role="status">
+          {success}
+        </p>
       )}
 
       <form className="admin-editor-form" onSubmit={submit}>
@@ -509,9 +522,7 @@ export function AdminListingEditor({
                           bathrooms: nextGated.has("bathrooms")
                             ? current.bathrooms
                             : "",
-                          floor: nextGated.has("floor")
-                            ? current.floor
-                            : "",
+                          floor: nextGated.has("floor") ? current.floor : "",
                           details: Object.fromEntries(
                             Object.entries(current.details).filter(([k]) =>
                               allowed.has(k),
@@ -520,13 +531,15 @@ export function AdminListingEditor({
                         }));
                       }}
                     >
-                      {([
-                        "apartment",
-                        "building",
-                        "residential_unit",
-                        "villa",
-                        "land",
-                      ] as const).map((type) => (
+                      {(
+                        [
+                          "apartment",
+                          "building",
+                          "residential_unit",
+                          "villa",
+                          "land",
+                        ] as const
+                      ).map((type) => (
                         <option key={type} value={type}>
                           {messages.admin[type]}
                         </option>
@@ -556,7 +569,10 @@ export function AdminListingEditor({
                   });
                 case "descriptionAr":
                   return (
-                    <label className="admin-field admin-field-full" key="descriptionAr">
+                    <label
+                      className="admin-field admin-field-full"
+                      key="descriptionAr"
+                    >
                       <span>{messages.admin.descriptionAr}</span>
                       <textarea
                         value={fields.descriptionAr}
@@ -569,13 +585,18 @@ export function AdminListingEditor({
                         aria-invalid={errors.descriptionAr ? true : undefined}
                       />
                       {errors.descriptionAr && (
-                        <span className="field-error">{errors.descriptionAr}</span>
+                        <span className="field-error">
+                          {errors.descriptionAr}
+                        </span>
                       )}
                     </label>
                   );
                 case "descriptionEn":
                   return (
-                    <label className="admin-field admin-field-full" key="descriptionEn">
+                    <label
+                      className="admin-field admin-field-full"
+                      key="descriptionEn"
+                    >
                       <span>{messages.admin.descriptionEn}</span>
                       <textarea
                         value={fields.descriptionEn}
@@ -588,7 +609,9 @@ export function AdminListingEditor({
                         aria-invalid={errors.descriptionEn ? true : undefined}
                       />
                       {errors.descriptionEn && (
-                        <span className="field-error">{errors.descriptionEn}</span>
+                        <span className="field-error">
+                          {errors.descriptionEn}
+                        </span>
                       )}
                     </label>
                   );
@@ -627,12 +650,17 @@ export function AdminListingEditor({
                   });
                 case "features":
                   return (
-                    <label className="admin-field admin-field-full" key="features">
+                    <label
+                      className="admin-field admin-field-full"
+                      key="features"
+                    >
                       <span>{messages.admin.features}</span>
                       <textarea
                         value={fields.features}
                         rows={4}
-                        onChange={(event) => setField("features", event.target.value)}
+                        onChange={(event) =>
+                          setField("features", event.target.value)
+                        }
                       />
                     </label>
                   );
@@ -640,7 +668,9 @@ export function AdminListingEditor({
                   return null;
               }
             })}
-            {typeConfig.fields.map((field) => detailField(field as PropertyTypeFieldT))}
+            {typeConfig.fields.map((field) =>
+              detailField(field as PropertyTypeFieldT),
+            )}
           </div>
         </section>
 

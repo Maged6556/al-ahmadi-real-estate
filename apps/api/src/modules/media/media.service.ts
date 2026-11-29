@@ -79,7 +79,9 @@ export async function sanitizeImage(
   }
 
   const maxBytes: number =
-    typeof maxImageBytes === "number" && Number.isSafeInteger(maxImageBytes) && maxImageBytes > 0
+    typeof maxImageBytes === "number" &&
+    Number.isSafeInteger(maxImageBytes) &&
+    maxImageBytes > 0
       ? maxImageBytes
       : MAX_IMAGE_BYTES;
   if (buf.length > maxBytes) {
@@ -97,7 +99,9 @@ export async function sanitizeImage(
   }
 
   const maxPixels: number =
-    typeof maxImagePixels === "number" && Number.isSafeInteger(maxImagePixels) && maxImagePixels > 0
+    typeof maxImagePixels === "number" &&
+    Number.isSafeInteger(maxImagePixels) &&
+    maxImagePixels > 0
       ? maxImagePixels
       : MAX_IMAGE_PIXELS;
 

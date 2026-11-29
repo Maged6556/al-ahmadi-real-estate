@@ -17,14 +17,16 @@ function getOAuth2Client() {
 
   if (!clientId || !clientSecret || !redirectUri) {
     throw new Error(
-      "Missing Google AdSense OAuth credentials. Set GOOGLE_ADSENSE_CLIENT_ID, GOOGLE_ADSENSE_CLIENT_SECRET, and GOOGLE_ADSENSE_REDIRECT_URI environment variables."
+      "Missing Google AdSense OAuth credentials. Set GOOGLE_ADSENSE_CLIENT_ID, GOOGLE_ADSENSE_CLIENT_SECRET, and GOOGLE_ADSENSE_REDIRECT_URI environment variables.",
     );
   }
 
   return new google.auth.OAuth2(clientId, clientSecret, redirectUri);
 }
 
-export function getAuthUrl(scopes: string[] = ["https://www.googleapis.com/auth/adsense.readonly"]) {
+export function getAuthUrl(
+  scopes: string[] = ["https://www.googleapis.com/auth/adsense.readonly"],
+) {
   const oauth2Client = getOAuth2Client();
   return oauth2Client.generateAuthUrl({
     access_type: "offline",
@@ -39,14 +41,16 @@ export async function getTokensFromCode(code: string): Promise<TokenData> {
   return tokens as TokenData;
 }
 
-export async function refreshAccessToken(refreshToken: string): Promise<TokenData> {
+export async function refreshAccessToken(
+  refreshToken: string,
+): Promise<TokenData> {
   const oauth2Client = getOAuth2Client();
   oauth2Client.setCredentials({ refresh_token: refreshToken });
   const { credentials } = await oauth2Client.refreshAccessToken();
   return credentials as TokenData;
 }
 
-export function getAdsenseClient(tokens: TokenData) {
+function getAdsenseClient(tokens: TokenData) {
   const oauth2Client = getOAuth2Client();
   oauth2Client.setCredentials(tokens);
   return google.adsense({ version: "v2", auth: oauth2Client });
@@ -55,7 +59,7 @@ export function getAdsenseClient(tokens: TokenData) {
 export async function listAccounts(tokens: TokenData) {
   const adsense = getAdsenseClient(tokens);
   const response = await adsense.accounts.list();
-  return response.data.accounts ?? [];
+  return (response.data as { accounts?: unknown[] }).accounts ?? [];
 }
 
 export async function listAdClients(tokens: TokenData, accountName: string) {
@@ -63,7 +67,7 @@ export async function listAdClients(tokens: TokenData, accountName: string) {
   const response = await adsense.accounts.adclients.list({
     parent: accountName,
   });
-  return response.data.adclients ?? [];
+  return (response.data as { adClients?: unknown[] }).adClients ?? [];
 }
 
 export async function listAdUnits(tokens: TokenData, parent: string) {
@@ -71,7 +75,7 @@ export async function listAdUnits(tokens: TokenData, parent: string) {
   const response = await adsense.accounts.adclients.adunits.list({
     parent,
   });
-  return response.data.adunits ?? [];
+  return (response.data as { adUnits?: unknown[] }).adUnits ?? [];
 }
 
 export async function generateReport(
@@ -81,10 +85,17 @@ export async function generateReport(
     dateRange?: string;
     metrics?: string[];
     dimensions?: string[];
-  } = {}
+  } = {},
 ) {
   const adsense = getAdsenseClient(tokens);
-  const response = await adsense.accounts.reports.generate({
+  const response = await (
+    adsense.accounts.reports.generate as (params: {
+      account: string;
+      dateRange?: string;
+      metric?: string[];
+      dimension?: string[];
+    }) => Promise<{ data: unknown }>
+  )({
     account: accountName,
     dateRange: options.dateRange ?? "LAST_30_DAYS",
     metric: options.metrics ?? [
@@ -101,7 +112,7 @@ export async function generateReport(
 }
 
 export async function getSavedReport(tokens: TokenData, reportName: string) {
-  const adsense = getAdsenseClient(tokens);
+  const adsense = getAdsenseClient(tokens) as any;
   const response = await adsense.accounts.reports.saved.get({
     name: reportName,
   });

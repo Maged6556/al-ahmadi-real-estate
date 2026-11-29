@@ -184,17 +184,35 @@ const classificationLabels = {
 
 const finishingLabels = {
   ar: { full: "تشطيب كامل", semi: "نصف تشطيب", raw: "على الطوب" },
-  en: { full: "Full Finishing", semi: "Semi Finishing", raw: "Blockwork (Rough)" },
+  en: {
+    full: "Full Finishing",
+    semi: "Semi Finishing",
+    raw: "Blockwork (Rough)",
+  },
 };
 
 const unitSubTypeLabels = {
-  ar: { duplex: "دوبلكس", roof: "روف", studio: "ستوديو", ground_garden: "أرضي بحديقة" },
-  en: { duplex: "Duplex", roof: "Roof", studio: "Studio", ground_garden: "Ground with Garden" },
+  ar: {
+    duplex: "دوبلكس",
+    roof: "روف",
+    studio: "ستوديو",
+    ground_garden: "أرضي بحديقة",
+  },
+  en: {
+    duplex: "Duplex",
+    roof: "Roof",
+    studio: "Studio",
+    ground_garden: "Ground with Garden",
+  },
 };
 
 const statusLabels = {
   ar: { licensed: "مرخص", under_construction: "تحت الإنشاء", ready: "جاهز" },
-  en: { licensed: "Licensed", under_construction: "Under Construction", ready: "Ready" },
+  en: {
+    licensed: "Licensed",
+    under_construction: "Under Construction",
+    ready: "Ready",
+  },
 };
 
 function localizedYesNo(value: string | null | undefined, locale: Locale) {
@@ -246,9 +264,15 @@ export function listingSpecs(listing: PublicListing, locale: Locale) {
           d.finishingType as keyof typeof finishingLabels.ar
         ] ?? "",
       );
-      push(m.listings.elevator ?? "Elevator", localizedYesNo(String(d.elevator ?? null), locale));
+      push(
+        m.listings.elevator ?? "Elevator",
+        localizedYesNo(String(d.elevator ?? null), locale),
+      );
       if (d.utilities && Array.isArray(d.utilities))
-        push(m.listings.utilities ?? "Utilities", (d.utilities as string[]).join(locale === "ar" ? " ، " : ", "));
+        push(
+          m.listings.utilities ?? "Utilities",
+          (d.utilities as string[]).join(locale === "ar" ? " ، " : ", "),
+        );
       break;
     case "residential_unit":
       push(
@@ -258,20 +282,34 @@ export function listingSpecs(listing: PublicListing, locale: Locale) {
         ] ?? "",
       );
       if (d.gardenRoofArea)
-        push(m.listings.gardenRoofArea ?? "Garden / Roof Area", `${d.gardenRoofArea} m²`);
+        push(
+          m.listings.gardenRoofArea ?? "Garden / Roof Area",
+          `${d.gardenRoofArea} m²`,
+        );
       push(
         m.listings.finishingType ?? "Finishing Type",
         finishingLabels[locale][
           d.finishingType as keyof typeof finishingLabels.ar
         ] ?? "",
       );
-      push(m.listings.privateEntrance ?? "Private Entrance", localizedYesNo(String(d.privateEntrance ?? null), locale));
+      push(
+        m.listings.privateEntrance ?? "Private Entrance",
+        localizedYesNo(String(d.privateEntrance ?? null), locale),
+      );
       break;
     case "villa":
-      if (d.landArea) push(m.listings.landArea ?? "Land Area", `${d.landArea} m²`);
-      if (d.gardenArea) push(m.listings.gardenArea ?? "Garden Area", `${d.gardenArea} m²`);
-      push(m.listings.swimmingPool ?? "Swimming Pool", localizedYesNo(String(d.swimmingPool ?? null), locale));
-      push(m.listings.garage ?? "Garage / Parking", localizedYesNo(String(d.garage ?? null), locale));
+      if (d.landArea)
+        push(m.listings.landArea ?? "Land Area", `${d.landArea} m²`);
+      if (d.gardenArea)
+        push(m.listings.gardenArea ?? "Garden Area", `${d.gardenArea} m²`);
+      push(
+        m.listings.swimmingPool ?? "Swimming Pool",
+        localizedYesNo(String(d.swimmingPool ?? null), locale),
+      );
+      push(
+        m.listings.garage ?? "Garage / Parking",
+        localizedYesNo(String(d.garage ?? null), locale),
+      );
       push(
         m.listings.finishingType ?? "Finishing Type",
         finishingLabels[locale][
@@ -281,23 +319,34 @@ export function listingSpecs(listing: PublicListing, locale: Locale) {
       break;
     case "building":
       if (d.totalLandArea)
-        push(m.listings.totalLandArea ?? "Total Land Area", `${d.totalLandArea} m²`);
+        push(
+          m.listings.totalLandArea ?? "Total Land Area",
+          `${d.totalLandArea} m²`,
+        );
       if (d.builtUpAreaPerFloor)
         push(
           m.listings.builtUpAreaPerFloor ?? "Built-up Area per Floor",
           `${d.builtUpAreaPerFloor} m²`,
         );
-      if (d.totalUnits) push(m.listings.totalUnits ?? "Total Units", `${d.totalUnits}`);
+      if (d.totalUnits)
+        push(m.listings.totalUnits ?? "Total Units", `${d.totalUnits}`);
       if (d.commercialShops)
-        push(m.listings.commercialShops ?? "Commercial Shops", `${d.commercialShops}`);
-      push(m.listings.elevator ?? "Elevator", localizedYesNo(String(d.elevator ?? null), locale));
+        push(
+          m.listings.commercialShops ?? "Commercial Shops",
+          `${d.commercialShops}`,
+        );
+      push(
+        m.listings.elevator ?? "Elevator",
+        localizedYesNo(String(d.elevator ?? null), locale),
+      );
       push(
         m.listings.buildingStatus ?? "Building Status",
         statusLabels[locale][
           d.buildingStatus as keyof typeof statusLabels.ar
         ] ?? String(d.buildingStatus ?? ""),
       );
-      if (d.incomeYield) push(m.listings.incomeYield ?? "Income / Yield", `${d.incomeYield}`);
+      if (d.incomeYield)
+        push(m.listings.incomeYield ?? "Income / Yield", `${d.incomeYield}`);
       break;
     case "land":
       push(
@@ -315,10 +364,12 @@ export function listingSpecs(listing: PublicListing, locale: Locale) {
         localizedYesNo(String(d.buildingLicense ?? null), locale),
       );
       if (d.utilities && Array.isArray(d.utilities))
-        push(m.listings.utilities ?? "Utilities", (d.utilities as string[]).join(locale === "ar" ? " ، " : ", "));
+        push(
+          m.listings.utilities ?? "Utilities",
+          (d.utilities as string[]).join(locale === "ar" ? " ، " : ", "),
+        );
       break;
   }
 
   return specs;
 }
-

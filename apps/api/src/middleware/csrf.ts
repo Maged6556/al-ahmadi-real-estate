@@ -3,7 +3,10 @@ import { AppError } from "../lib/app-error.js";
 
 type OriginChecker = string | ((origin: string | undefined) => boolean);
 
-function isOriginAllowed(checker: OriginChecker, origin: string | undefined): boolean {
+function isOriginAllowed(
+  checker: OriginChecker,
+  origin: string | undefined,
+): boolean {
   if (typeof checker === "string") {
     return origin === checker;
   }

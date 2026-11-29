@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { Cairo, IBM_Plex_Sans_Arabic, Plus_Jakarta_Sans } from "next/font/google";
+import {
+  Cairo,
+  IBM_Plex_Sans_Arabic,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import { SiteFooter } from "../../components/site-footer";
 import { SiteHeader } from "../../components/site-header";
 import { CookieConsent } from "../../components/cookie-consent";
@@ -32,7 +36,9 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://al-ahmadi-real-estate-od57.vercel.app";
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  "https://al-ahmadi-real-estate-od57.vercel.app";
 
 export const metadata: Metadata = {
   title: {
@@ -70,7 +76,9 @@ export function structuredData(locale: string) {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     "@id": `${SITE_URL}/#business`,
-    name: isArabic ? "الأحمدي للتسويق العقاري" : "Al-ahmadi Real Estate Marketing",
+    name: isArabic
+      ? "الأحمدي للتسويق العقاري"
+      : "Al-ahmadi Real Estate Marketing",
     description: isArabic
       ? "شركة تسويق عقاري متخصصة في بيع وإيجار العقارات بخدمة شخصية وخبرة في السوق المحلي."
       : "Real estate marketing company specializing in property sales and rentals with personal service and local market expertise.",
@@ -134,7 +142,10 @@ export default async function LocaleLayout({
         </a>
         <SiteHeader locale={locale} account={account} />
         {children}
-        <div className="container" style={{ marginTop: "32px", marginBottom: "32px" }}>
+        <div
+          className="container"
+          style={{ marginTop: "32px", marginBottom: "32px" }}
+        >
           <AdSenseAuto slot="2429749332" />
         </div>
         <SiteFooter locale={locale} />

@@ -12,7 +12,20 @@ export interface IconProps {
   /** Additional CSS classes */
   className?: string;
   /** Icon size (FA size alias) */
-  size?: "xs" | "sm" | "lg" | "1x" | "2x" | "3x" | "4x" | "5x" | "6x" | "7x" | "8x" | "9x" | "10x";
+  size?:
+    | "xs"
+    | "sm"
+    | "lg"
+    | "1x"
+    | "2x"
+    | "3x"
+    | "4x"
+    | "5x"
+    | "6x"
+    | "7x"
+    | "8x"
+    | "9x"
+    | "10x";
   /** Flip the icon horizontally/vertically */
   flip?: "horizontal" | "vertical" | "both";
   /** Rotate the icon (degrees) */

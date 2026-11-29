@@ -62,10 +62,7 @@ function validateEmail(email: string): string | null {
   return null;
 }
 
-function validatePassword(
-  password: string,
-  minLength: number,
-): string | null {
+function validatePassword(password: string, minLength: number): string | null {
   if (!password) return "required";
   if (password.length < minLength) return "tooShort";
   if (Buffer.byteLength(password, "utf8") > 72) return "tooLong";

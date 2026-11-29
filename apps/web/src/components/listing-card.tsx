@@ -63,7 +63,12 @@ export function ListingCard({
           </div>
           <h3>{text.title}</h3>
           <p className="listing-location">
-            <Icon icon={faLocationPin} size="xs" className="location-icon" aria-hidden="true" />
+            <Icon
+              icon={faLocationPin}
+              size="xs"
+              className="location-icon"
+              aria-hidden="true"
+            />
             {listing.city}
             {listing.district ? `، ${listing.district}` : ""}
           </p>
@@ -76,7 +81,11 @@ export function ListingCard({
           </div>
           <span className="listing-card-cta">
             {messages.listings.details}
-            <Icon icon={locale === "ar" ? faArrowLeft : faArrowRight} size="xs" aria-hidden="true" />
+            <Icon
+              icon={locale === "ar" ? faArrowLeft : faArrowRight}
+              size="xs"
+              aria-hidden="true"
+            />
           </span>
         </div>
       </Link>

@@ -49,6 +49,12 @@ export function AdSense({
   );
 }
 
-export function AdSenseAuto({ slot = "2429749332", className = "", style }: AdSenseProps) {
-  return <AdSense slot={slot} format="auto" className={className} style={style} />;
+export function AdSenseAuto({
+  slot = "2429749332",
+  className = "",
+  style,
+}: AdSenseProps) {
+  return (
+    <AdSense slot={slot} format="auto" className={className} style={style} />
+  );
 }

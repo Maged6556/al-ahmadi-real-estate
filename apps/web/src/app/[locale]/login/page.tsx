@@ -36,7 +36,11 @@ export default async function LoginPage({
           <p className="eyebrow">{messages.nav.login}</p>
           <h1>{messages.auth.loginTitle}</h1>
         </div>
-        <AuthForm locale={locale} mode="login" registered={registered === "true"} />
+        <AuthForm
+          locale={locale}
+          mode="login"
+          registered={registered === "true"}
+        />
       </section>
     </main>
   );

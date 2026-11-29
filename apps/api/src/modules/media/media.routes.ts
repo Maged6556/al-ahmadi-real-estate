@@ -1,4 +1,10 @@
-import express, { Router, type Request, type Response, type NextFunction, type ErrorRequestHandler } from "express";
+import express, {
+  Router,
+  type Request,
+  type Response,
+  type NextFunction,
+  type ErrorRequestHandler,
+} from "express";
 import type { ApiEnv } from "../../config/env.js";
 import { AppError } from "../../lib/app-error.js";
 import { revalidateWebsite } from "../../lib/web-revalidation.js";
@@ -156,7 +162,13 @@ export function createMediaRouter(
       limit: env.MEDIA_MAX_IMAGE_BYTES,
     }),
     ((err: unknown, _req: Request, _res: Response, next: NextFunction) => {
-      if (err && typeof err === "object" && err !== null && "type" in err && err.type === "entity.too.large") {
+      if (
+        err &&
+        typeof err === "object" &&
+        err !== null &&
+        "type" in err &&
+        err.type === "entity.too.large"
+      ) {
         next(
           new AppError(
             413,
