@@ -10,11 +10,8 @@ type AuthUser = {
 export async function getServerAuth(): Promise<AuthUser | null> {
   try {
     const cookieStore = await cookies();
-    const apiBase =
-      process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000";
-    const base = apiBase.replace(/\/+$/, "");
 
-    const response = await fetch(`${base}/api/auth/me`, {
+    const response = await fetch("/api/auth/me", {
       headers: {
         accept: "application/json",
         cookie: cookieStore.toString(),
