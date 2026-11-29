@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const CSP_NONCE_HEADER = "x-csp-nonce";
+const CSP_REPORT_ENDPOINT = "/api/csp-report";
 
 function generateNonce(): string {
   const array = new Uint8Array(16);
@@ -13,46 +14,70 @@ function buildCspHeader(nonce: string): string {
   const connectSources = ["'self'", "https:", "https://pagead2.googlesyndication.com", "https://adservice.google.com", "https://googleads.g.doubleclick.net"];
   const frameSources = ["'self'", "https://googleads.g.doubleclick.net", "https://tpc.googlesyndication.com", "https://www.google.com", "https://ep2.adtrafficquality.google", "https://*.adtrafficquality.google"];
   const imgSources = ["'self'", "data:", "https:", "https://pagead2.googlesyndication.com", "https://www.google.com", "https://googleads.g.doubleclick.net"];
+  const childSources = ["'self'", "https://googleads.g.doubleclick.net", "https://tpc.googlesyndication.com"];
+  const workerSources = ["'self'"];
+
   if (process.env.NODE_ENV === "development") {
     connectSources.push("http://localhost:*", "http://127.0.0.1:*");
   }
 
-  return [
+  const directives = [
     "default-src 'self'",
     `script-src ${scriptSources.join(" ")}`,
     `script-src-elem ${scriptSources.join(" ")}`,
+    `script-src-attr 'none'`,
     "style-src 'self' 'unsafe-inline'",
     `img-src ${imgSources.join(" ")}`,
     "font-src 'self'",
     `connect-src ${connectSources.join(" ")}`,
     `frame-src ${frameSources.join(" ")}`,
+    `child-src ${childSources.join(" ")}`,
+    `worker-src ${workerSources.join(" ")}`,
     "frame-ancestors 'none'",
     "base-uri 'none'",
     "form-action 'self'",
-  ].join("; ");
+    "upgrade-insecure-requests",
+    `report-uri ${CSP_REPORT_ENDPOINT}`,
+    `report-to csp-endpoint`,
+  ];
+
+  return directives.join("; ");
 }
 
 export function proxy(request: NextRequest) {
   const localeCookie = request.cookies.get("locale")?.value;
   const locale = localeCookie === "en" ? "en" : "ar";
   const nonce = generateNonce();
+  
+  const reportOnly = process.env.NODE_ENV !== "production";
   const cspHeader = buildCspHeader(nonce);
+  const cspHeaderName = reportOnly ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy";
+
   const pathname = request.nextUrl.pathname;
 
   if (pathname === "/" || pathname === "/admin") {
-    const destination =
-      pathname === "/admin" ? `/${locale}/admin` : `/${locale}`;
+    const destination = pathname === "/admin" ? `/${locale}/admin` : `/${locale}`;
     const response = NextResponse.redirect(new URL(destination, request.url));
-    response.headers.set("Content-Security-Policy", cspHeader);
+    response.headers.set(cspHeaderName, cspHeader);
     return response;
   }
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set(CSP_NONCE_HEADER, nonce);
-  requestHeaders.set("Content-Security-Policy", cspHeader);
+  requestHeaders.set(cspHeaderName, cspHeader);
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
-  response.headers.set("Content-Security-Policy", cspHeader);
+  response.headers.set(cspHeaderName, cspHeader);
+  
+  if (!reportOnly) {
+    response.headers.set("Report-To", JSON.stringify({
+      group: "csp-endpoint",
+      max_age: 10886400,
+      endpoints: [{ url: CSP_REPORT_ENDPOINT }],
+      include_subdomains: true,
+    }));
+  }
+
   return response;
 }
 
