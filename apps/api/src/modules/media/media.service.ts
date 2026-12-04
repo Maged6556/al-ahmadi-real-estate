@@ -272,6 +272,8 @@ export class MediaService {
     const stored = await storage.uploadImage({
       publicId,
       buffer: sanitized.buffer,
+      width: sanitized.width,
+      height: sanitized.height,
     });
 
     try {
@@ -290,7 +292,7 @@ export class MediaService {
         console.error(
           JSON.stringify({
             level: "error",
-            event: "orphaned_cloudinary_media",
+            event: "orphaned_media_object",
             publicId: stored.publicId,
           }),
         );
@@ -323,7 +325,7 @@ export class MediaService {
         console.error(
           JSON.stringify({
             level: "error",
-            event: "orphaned_cloudinary_media",
+            event: "orphaned_media_object",
             publicId: media.publicId,
             reason: "storage_unavailable_during_delete",
           }),
@@ -335,7 +337,7 @@ export class MediaService {
           console.error(
             JSON.stringify({
               level: "error",
-              event: "orphaned_cloudinary_media",
+              event: "orphaned_media_object",
               publicId: media.publicId,
               errorName: error instanceof Error ? error.name : "UnknownError",
             }),

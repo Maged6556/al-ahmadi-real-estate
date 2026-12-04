@@ -40,7 +40,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export class CloudinaryStorage implements StorageProvider {
   constructor(private readonly config: CloudinaryConfig) {}
 
-  async uploadImage(input: { publicId: string; buffer: Buffer }) {
+  async uploadImage(input: {
+    publicId: string;
+    buffer: Buffer;
+    width?: number;
+    height?: number;
+  }) {
     const timestamp = Math.floor(Date.now() / 1000).toString();
     const signedParameters = {
       public_id: input.publicId,

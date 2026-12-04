@@ -10,10 +10,17 @@ const projectRoot = path.resolve(
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=()",
+  },
 ];
 
-const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000";
+const apiBaseUrl =
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000";
+const r2PublicHost = process.env.NEXT_PUBLIC_R2_PUBLIC_BASE_URL
+  ? new URL(process.env.NEXT_PUBLIC_R2_PUBLIC_BASE_URL).hostname
+  : undefined;
 
 const nextConfig: NextConfig = {
   output: "standalone",
@@ -25,6 +32,9 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "res.cloudinary.com",
       },
+      ...(r2PublicHost
+        ? [{ protocol: "https" as const, hostname: r2PublicHost }]
+        : []),
     ],
   },
   async headers() {
