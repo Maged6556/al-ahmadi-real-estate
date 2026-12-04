@@ -58,7 +58,6 @@ jobs:
           labels: ${{ steps.meta-web.outputs.labels }}
           build-args: |
             NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL || 'https://example.invalid' }}
-            NEXT_PUBLIC_R2_PUBLIC_BASE_URL=${{ vars.NEXT_PUBLIC_R2_PUBLIC_BASE_URL || '' }}
       - name: Scan API image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:

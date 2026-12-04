@@ -7,7 +7,7 @@ Bilingual (Arabic RTL / English LTR) real-estate marketing platform for Al-ahmad
 ## Monorepo & Stack
 
 - **`apps/web`** — Next.js 16 (App Router, React 19, TypeScript) public storefront and localized admin dashboard
-- **`apps/api`** — Express 5 (TypeScript), Prisma 6 (PostgreSQL), Redis + BullMQ, Sharp, Cloudflare R2 or Cloudinary, Resend
+- **`apps/api`** — Express 5 (TypeScript), Prisma 6 (PostgreSQL), Redis + BullMQ, Sharp, Cloudinary, Resend
 - **`packages/shared`** — Shared types, locale definitions (`ar` / `en`), and legal/domain constants
 
 ## Requirements
@@ -29,7 +29,7 @@ The development database and Redis ports bind to loopback only. Compose requires
 
 To run the apps directly on the host, start PostgreSQL 16 and Redis 7 locally, then run `pnpm dev`.
 
-Media uploads support Cloudflare R2 or Cloudinary. Configure all five `R2_*` values in `.env` to use R2; the public base URL must be HTTPS. R2 is selected when both providers are configured. Otherwise, set all three Cloudinary values. Production requires one complete provider; development can run without media storage, in which case media endpoints return a clear service-unavailable response. Keep R2 access keys in the API environment only. For Next.js image optimization, set `NEXT_PUBLIC_R2_PUBLIC_BASE_URL` to the same public base URL when building the web app.
+Media uploads support Cloudinary. Configure all three Cloudinary credentials in `.env`; the public base URL must be HTTPS. Production requires Cloudinary credentials; development can run without media storage, in which case media endpoints return a clear service-unavailable response. Keep Cloudinary credentials in the API environment only.
 
 ## Production operations (Phase 8)
 
@@ -127,6 +127,6 @@ Admin listing mutations write an audit record in the same database transaction a
 
 ## Media uploads (Phase 5)
 
-Images are uploaded through a short-lived, single-use grant bound to the authenticated ADMIN, listing, and declared MIME type. `POST /api/admin/media/sign` issues a five-minute grant; clients then send the raw file to the returned `uploadUrl` (`POST /api/admin/media`) as `application/octet-stream`, with `X-Upload-Token` and `X-Upload-Content-Type`. Both requests require the normal CSRF header. `MEDIA_MAX_IMAGE_BYTES`, `MEDIA_MAX_IMAGE_PIXELS`, and `MEDIA_MAX_PER_LISTING` configure limits (defaults: 10 MiB, 40 megapixels, and 20 media items per listing). Only JPEG, PNG, and WebP magic bytes are accepted. The API decodes and re-encodes accepted images as WebP with Sharp, stripping EXIF and other source metadata before sending them to R2 or Cloudinary. Storage credentials are never sent to the browser, and images are served from the configured public media URL rather than the application origin. An administrator may also link an HTTPS direct `.mp4` or `.webm` file with `POST /api/admin/media/video-link`; the API does not fetch external video URLs.
+Images are uploaded through a short-lived, single-use grant bound to the authenticated ADMIN, listing, and declared MIME type. `POST /api/admin/media/sign` issues a five-minute grant; clients then send the raw file to the returned `uploadUrl` (`POST /api/admin/media`) as `application/octet-stream`, with `X-Upload-Token` and `X-Upload-Content-Type`. Both requests require the normal CSRF header. `MEDIA_MAX_IMAGE_BYTES`, `MEDIA_MAX_IMAGE_PIXELS`, and `MEDIA_MAX_PER_LISTING` configure limits (defaults: 10 MiB, 40 megapixels, and 20 media items per listing). Only JPEG, PNG, and WebP magic bytes are accepted. The API decodes and re-encodes accepted images as WebP with Sharp, stripping EXIF and other source metadata before sending them to Cloudinary. Storage credentials are never sent to the browser, and images are served from the configured public media URL rather than the application origin. An administrator may also link an HTTPS direct `.mp4` or `.webm` file with `POST /api/admin/media/video-link`; the API does not fetch external video URLs.
 
 `DELETE /api/admin/media/:id` removes a media item and promotes the next ordered item if the cover was deleted. `PATCH /api/admin/media/reorder` requires the complete media list, contiguous sort positions, and exactly one cover. Listings are limited to 20 media items. Uploads, links, deletions, and reorder operations are audited and trigger on-demand page revalidation; updates are near-real-time, not websocket events. External video URLs are displayed as browser-native video sources; automatic video uploads are not supported.

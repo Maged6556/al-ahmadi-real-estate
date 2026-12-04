@@ -30,7 +30,6 @@ import {
 } from "./modules/media/media.repository.js";
 import { createMediaRouter } from "./modules/media/media.routes.js";
 import { CloudinaryStorage } from "./modules/media/cloudinary-storage.js";
-import { R2Storage } from "./modules/media/r2-storage.js";
 import type { StorageProvider } from "./modules/media/storage-provider.js";
 import {
   dashboardRepository,
@@ -72,27 +71,15 @@ export function createApp(
   );
   const mediaStorage =
     dependencies.mediaStorage ??
-    (env.R2_ACCOUNT_ID &&
-    env.R2_ACCESS_KEY_ID &&
-    env.R2_SECRET_ACCESS_KEY &&
-    env.R2_BUCKET_NAME &&
-    env.R2_PUBLIC_BASE_URL
-      ? new R2Storage({
-          accountId: env.R2_ACCOUNT_ID,
-          accessKeyId: env.R2_ACCESS_KEY_ID,
-          secretAccessKey: env.R2_SECRET_ACCESS_KEY,
-          bucketName: env.R2_BUCKET_NAME,
-          publicBaseUrl: env.R2_PUBLIC_BASE_URL,
+    (env.CLOUDINARY_CLOUD_NAME &&
+      env.CLOUDINARY_API_KEY &&
+      env.CLOUDINARY_API_SECRET
+      ? new CloudinaryStorage({
+          cloudName: env.CLOUDINARY_CLOUD_NAME,
+          apiKey: env.CLOUDINARY_API_KEY,
+          apiSecret: env.CLOUDINARY_API_SECRET,
         })
-      : env.CLOUDINARY_CLOUD_NAME &&
-          env.CLOUDINARY_API_KEY &&
-          env.CLOUDINARY_API_SECRET
-        ? new CloudinaryStorage({
-            cloudName: env.CLOUDINARY_CLOUD_NAME,
-            apiKey: env.CLOUDINARY_API_KEY,
-            apiSecret: env.CLOUDINARY_API_SECRET,
-          })
-        : undefined);
+      : undefined);
 
   app.locals.redisClient = redis;
   app.set("trust proxy", env.TRUST_PROXY_HOPS);
