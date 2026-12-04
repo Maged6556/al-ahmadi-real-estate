@@ -11,6 +11,14 @@ import { AccountLifecycleService } from "./modules/auth/account-lifecycle.servic
 import { createMailQueue } from "./modules/auth/mail.queue.js";
 loadEnv();
 
+// Global error handlers
+process.on("unhandledRejection", (reason) => {
+  console.error("UNHANDLED REJECTION:", reason);
+});
+process.on("uncaughtException", (error) => {
+  console.error("UNCAUGHT EXCEPTION:", error);
+});
+
 const env = parseEnv(process.env);
 const redis = new Redis(env.REDIS_URL, {
   lazyConnect: true,
