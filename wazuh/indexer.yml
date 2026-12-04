@@ -1,0 +1,41 @@
+# Wazuh Indexer (OpenSearch) configuration
+cluster.name: wazuh-cluster
+node.name: wazuh-indexer-1
+network.host: 0.0.0.0
+http.port: 9200
+transport.port: 9300
+
+discovery.type: single-node
+cluster.initial_master_nodes: ["wazuh-indexer-1"]
+
+bootstrap.memory_lock: true
+
+path.data: /var/lib/wazuh-indexer
+path.logs: /var/log/wazuh-indexer
+
+# Security
+plugins.security.disabled: false
+plugins.security.ssl.transport.enabled: true
+plugins.security.ssl.transport.pemcert_filepath: /usr/share/wazuh-indexer/config/certs/indexer.pem
+plugins.security.ssl.transport.pemkey_filepath: /usr/share/wazuh-indexer/config/certs/indexer-key.pem
+plugins.security.ssl.transport.pemtrustedcas_filepath: /usr/share/wazuh-indexer/config/certs/root-ca.pem
+plugins.security.ssl.http.enabled: true
+plugins.security.ssl.http.pemcert_filepath: /usr/share/wazuh-indexer/config/certs/indexer.pem
+plugins.security.ssl.http.pemkey_filepath: /usr/share/wazuh-indexer/config/certs/indexer-key.pem
+plugins.security.ssl.http.pemtrustedcas_filepath: /usr/share/wazuh-indexer/config/certs/root-ca.pem
+plugins.security.allow_unsafe_democertificates: true
+plugins.security.allow_default_init_securityindex: true
+plugins.security.authcz.admin_dn:
+  - CN=admin,OU=Wazuh,O=Wazuh,L=California,C=US
+
+# Performance
+indices.memory.index_buffer_size: 20%
+indices.queries.cache.size: 10%
+thread_pool.search.queue_size: 1000
+thread_pool.write.queue_size: 10000
+
+# Wazuh specific
+action.auto_create_index: ".wazuh*,.monitoring*,.kibana*"
+index.number_of_shards: 1
+index.number_of_replicas: 0
+index.refresh_interval: 30s
