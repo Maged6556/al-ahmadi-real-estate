@@ -7,18 +7,18 @@ type AuthUser = {
   role: string;
 };
 
-function getAllowedOrigin(): string {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL;
-  if (configured) return configured;
-  throw new Error("NEXT_PUBLIC_SITE_URL must be set");
+function getApiBase(): string {
+  const configured = process.env.NEXT_PUBLIC_API_BASE_URL;
+  if (configured) return configured.replace(/\/$/, "");
+  throw new Error("NEXT_PUBLIC_API_BASE_URL must be set");
 }
 
 export async function getServerAuth(): Promise<AuthUser | null> {
   try {
     const cookieStore = await cookies();
-    const origin = getAllowedOrigin();
+    const apiBase = getApiBase();
 
-    const response = await fetch(`${origin}/api/auth/me`, {
+    const response = await fetch(`${apiBase}/api/auth/me`, {
       headers: {
         accept: "application/json",
         cookie: cookieStore.toString(),
