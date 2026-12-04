@@ -116,8 +116,6 @@ export function AuthForm({
     const password = String(data.get("password") ?? "");
     const name = String(data.get("name") ?? "").trim();
     const termsAccepted = data.get("termsAccepted") === "on";
-    const apiBase =
-      process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000";
     const minLength = mode === "register" ? 10 : 1;
 
     const nextErrors: FieldErrors = {};
@@ -139,28 +137,25 @@ export function AuthForm({
     setFieldErrors({});
 
     try {
-      const response = await fetch(
-        `${apiBase.replace(/\/+$/, "")}/api/auth/${mode}`,
-        {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "content-type": "application/json",
-            "x-requested-with": "XMLHttpRequest",
-          },
-          body: JSON.stringify({
-            email,
-            password,
-            ...(mode === "register"
-              ? {
-                  name: name || undefined,
-                  preferredLocale: locale,
-                  termsAccepted,
-                }
-              : {}),
-          }),
+      const response = await fetch(`/api/auth/${mode}`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "content-type": "application/json",
+          "x-requested-with": "XMLHttpRequest",
         },
-      );
+        body: JSON.stringify({
+          email,
+          password,
+          ...(mode === "register"
+            ? {
+                name: name || undefined,
+                preferredLocale: locale,
+                termsAccepted,
+              }
+            : {}),
+        }),
+      });
 
       if (response.status === 409) {
         setFieldErrors({ form: "emailExists" });
