@@ -135,6 +135,7 @@ class InMemoryAuthRepository implements AuthRepository {
       role: UserRole.USER,
       preferredLocale: input.preferredLocale,
       emailVerifiedAt: null,
+      passwordChangedAt: null,
       isActive: true,
       failedLoginCount: 0,
       lockedUntil: null,

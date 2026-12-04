@@ -16,8 +16,6 @@ export function signParameters(
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([key, value]) => `${key}=${value}`)
     .join("&");
-  // Cloudinary's upload API requires SHA-1 for request signatures. This is
-  // protocol authentication, not password or token hashing.
   // codeql[js/weak-cryptographic-algorithm]
   return createHash("sha1").update(`${canonical}${apiSecret}`).digest("hex");
 }
@@ -42,7 +40,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export class CloudinaryStorage implements StorageProvider {
   constructor(private readonly config: CloudinaryConfig) {}
 
-  async uploadImage(input: { publicId: string; buffer: Buffer }) {
+  async uploadImage(input: {
+    publicId: string;
+    buffer: Buffer;
+    width?: number;
+    height?: number;
+  }) {
     const timestamp = Math.floor(Date.now() / 1000).toString();
     const signedParameters = {
       public_id: input.publicId,

@@ -52,8 +52,8 @@ export function createAccountRouter(
     if (!request.authUser) {
       throw new AppError(401, "UNAUTHENTICATED", "Authentication is required.");
     }
-    const { email } = changeEmailSchema.parse(request.body);
-    await lifecycle.requestEmailChange(request.authUser.id, email);
+    const input = changeEmailSchema.parse(request.body);
+    await lifecycle.requestEmailChange(request.authUser.id, input.email, input.currentPassword);
     response.status(202).json({
       data: {
         message:

@@ -7,14 +7,18 @@ type AuthUser = {
   role: string;
 };
 
+function getAllowedOrigin(): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL;
+  if (configured) return configured;
+  throw new Error("NEXT_PUBLIC_SITE_URL must be set");
+}
+
 export async function getServerAuth(): Promise<AuthUser | null> {
   try {
     const cookieStore = await cookies();
-    const apiBase =
-      process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000";
-    const base = apiBase.replace(/\/+$/, "");
+    const origin = getAllowedOrigin();
 
-    const response = await fetch(`${base}/api/auth/me`, {
+    const response = await fetch(`${origin}/api/auth/me`, {
       headers: {
         accept: "application/json",
         cookie: cookieStore.toString(),
@@ -23,9 +27,7 @@ export async function getServerAuth(): Promise<AuthUser | null> {
     });
 
     if (!response.ok) return null;
-    const data = (await response.json()) as {
-      data: { user: AuthUser };
-    };
+    const data = (await response.json()) as { data: { user: AuthUser } };
     return data.data.user;
   } catch {
     return null;

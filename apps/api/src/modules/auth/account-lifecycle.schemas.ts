@@ -51,6 +51,13 @@ export const changeEmailSchema = z
       .email()
       .max(320)
       .transform((email) => email.toLowerCase()),
+    currentPassword: z
+      .string()
+      .min(1)
+      .refine(
+        (password) => Buffer.byteLength(password, "utf8") <= 72,
+        "Password must not exceed 72 UTF-8 bytes",
+      ),
   })
   .strict();
 

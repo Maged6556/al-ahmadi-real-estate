@@ -51,7 +51,7 @@ function setSessionCookies(
   });
   response.cookie(REFRESH_COOKIE, session.refreshToken, {
     ...commonOptions,
-    path: "/api/auth/refresh",
+    path: "/api/auth",
     expires: session.refreshTokenExpiresAt,
   });
 }
@@ -66,7 +66,7 @@ export function clearSessionCookies(response: Response, secure: boolean) {
   response.clearCookie(ACCESS_COOKIE, { ...commonOptions, path: "/" });
   response.clearCookie(REFRESH_COOKIE, {
     ...commonOptions,
-    path: "/api/auth/refresh",
+    path: "/api/auth",
   });
 }
 

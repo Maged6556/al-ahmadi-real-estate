@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "../../../../components/ui/icon";
+import { PropertyGallery } from "../../../../components/ui/property-gallery";
 import {
   faArrowLeft,
   faArrowRight,
@@ -214,40 +214,12 @@ export default async function ListingDetailPage({ params }: Props) {
 
         <section className="detail-layout">
           <div className="detail-media">
-            <div
-              className="detail-gallery"
-              aria-label={messages.detail.gallery}
-            >
-              {images.length > 0 ? (
-                images.slice(0, 5).map((image, index) => (
-                  <div
-                    key={image.url}
-                    className={`detail-gallery-image gallery-image-${Math.min(index, 4)}`}
-                  >
-                    <Image
-                      src={image.url}
-                      alt={text.imageAlt(image.altAr, image.altEn)}
-                      fill
-                      priority={index === 0}
-                      sizes="(max-width: 800px) 100vw, 65vw"
-                      className="listing-image"
-                    />
-                    {images.length > 5 && index === 4 && (
-                      <span className="gallery-more-badge">
-                        {messages.detail.morePhotos.replace(
-                          "{count}",
-                          String(images.length - 4),
-                        )}
-                      </span>
-                    )}
-                  </div>
-                ))
-              ) : (
-                <div className="detail-empty-image">
-                  {messages.common.noImage}
-                </div>
-              )}
-            </div>
+            <PropertyGallery
+              images={images}
+              locale={locale}
+              messages={messages}
+              fallbackTitle={text.title}
+            />
             {video && (
               <video
                 className="detail-video"

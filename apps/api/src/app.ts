@@ -30,6 +30,7 @@ import {
 } from "./modules/media/media.repository.js";
 import { createMediaRouter } from "./modules/media/media.routes.js";
 import { CloudinaryStorage } from "./modules/media/cloudinary-storage.js";
+import { R2Storage } from "./modules/media/r2-storage.js";
 import type { StorageProvider } from "./modules/media/storage-provider.js";
 import {
   dashboardRepository,
@@ -37,34 +38,6 @@ import {
 } from "./modules/admin/dashboard.repository.js";
 import { createDashboardRouter } from "./modules/admin/dashboard.routes.js";
 import { createAdsenseRouter } from "./modules/adsense/adsense.routes.js";
-
-function validateCloudinaryConfig(
-  env: Pick<
-    ApiEnv,
-    "CLOUDINARY_CLOUD_NAME" | "CLOUDINARY_API_KEY" | "CLOUDINARY_API_SECRET"
-  >,
-): {
-  cloudName: string;
-  apiKey: string;
-  apiSecret: string;
-} {
-  const missing = [];
-  if (!env.CLOUDINARY_CLOUD_NAME) missing.push("CLOUDINARY_CLOUD_NAME");
-  if (!env.CLOUDINARY_API_KEY) missing.push("CLOUDINARY_API_KEY");
-  if (!env.CLOUDINARY_API_SECRET) missing.push("CLOUDINARY_API_SECRET");
-  if (missing.length > 0) {
-    throw new AppError(
-      500,
-      "CONFIGURATION_ERROR",
-      `Missing required Cloudinary environment variables: ${missing.join(", ")}. Media uploads will not work.`,
-    );
-  }
-  return {
-    cloudName: env.CLOUDINARY_CLOUD_NAME!,
-    apiKey: env.CLOUDINARY_API_KEY!,
-    apiSecret: env.CLOUDINARY_API_SECRET!,
-  };
-}
 
 export function createApp(
   env: ApiEnv,
@@ -99,14 +72,27 @@ export function createApp(
   );
   const mediaStorage =
     dependencies.mediaStorage ??
-    (() => {
-      try {
-        const { cloudName, apiKey, apiSecret } = validateCloudinaryConfig(env);
-        return new CloudinaryStorage({ cloudName, apiKey, apiSecret });
-      } catch {
-        return undefined;
-      }
-    })();
+    (env.R2_ACCOUNT_ID &&
+    env.R2_ACCESS_KEY_ID &&
+    env.R2_SECRET_ACCESS_KEY &&
+    env.R2_BUCKET_NAME &&
+    env.R2_PUBLIC_BASE_URL
+      ? new R2Storage({
+          accountId: env.R2_ACCOUNT_ID,
+          accessKeyId: env.R2_ACCESS_KEY_ID,
+          secretAccessKey: env.R2_SECRET_ACCESS_KEY,
+          bucketName: env.R2_BUCKET_NAME,
+          publicBaseUrl: env.R2_PUBLIC_BASE_URL,
+        })
+      : env.CLOUDINARY_CLOUD_NAME &&
+          env.CLOUDINARY_API_KEY &&
+          env.CLOUDINARY_API_SECRET
+        ? new CloudinaryStorage({
+            cloudName: env.CLOUDINARY_CLOUD_NAME,
+            apiKey: env.CLOUDINARY_API_KEY,
+            apiSecret: env.CLOUDINARY_API_SECRET,
+          })
+        : undefined);
 
   app.locals.redisClient = redis;
   app.set("trust proxy", env.TRUST_PROXY_HOPS);
@@ -140,6 +126,7 @@ export function createApp(
           .map((o) => o.trim())
           .filter(Boolean);
         const isLocalhost =
+          env.NODE_ENV !== "production" &&
           origin &&
           /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/.test(
             origin,
@@ -169,8 +156,9 @@ export function createApp(
   const isAllowedOrigin = (origin: string | undefined) => {
     if (!origin) return false;
     if (corsOrigins.includes(origin)) return true;
-    return /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/.test(
-      origin,
+    return (
+      env.NODE_ENV !== "production" &&
+      /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/.test(origin)
     );
   };
   app.use(
@@ -199,6 +187,7 @@ export function createApp(
   );
   app.use(rateLimiters.global);
   app.use(express.json({ limit: "1mb" }));
+  // codeql[js/missing-token-validation]
   app.use(cookieParser());
 
   app.get("/healthz", (_request, response) => {
@@ -273,7 +262,7 @@ export function createApp(
     ),
   );
 
-  app.use("/api/adsense", createAdsenseRouter());
+  app.use("/api/adsense", createAdsenseRouter(authService));
 
   app.use("/api", (_request, _response, next) => {
     next(

@@ -16,11 +16,6 @@ type AccountUser = {
   emailVerifiedAt: string | null;
 };
 
-function apiUrl(path: string) {
-  const base = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000";
-  return `${base.replace(/\/+$/, "")}${path}`;
-}
-
 export function AccountCenter({
   locale,
   forcePasswordChange,
@@ -41,7 +36,7 @@ export function AccountCenter({
 
   useEffect(() => {
     let active = true;
-    fetch(apiUrl("/api/account"), { credentials: "include" })
+    fetch("/api/account", { credentials: "include" })
       .then(async (response) => {
         if (!response.ok) {
           if (response.status === 401 || response.status === 403) {
@@ -81,7 +76,7 @@ export function AccountCenter({
     setFeedback(null);
     if (method === "DELETE" && !window.confirm(copy.deleteWarning)) return;
     try {
-      const response = await fetch(apiUrl(`/api/account${path}`), {
+      const response = await fetch(`/api/account${path}`, {
         method,
         credentials: "include",
         headers: {
@@ -127,7 +122,7 @@ export function AccountCenter({
     setFeedback(null);
     setResendPending(true);
     try {
-      const response = await fetch(apiUrl("/api/auth/resend-verification"), {
+      const response = await fetch("/api/auth/resend-verification", {
         method: "POST",
         credentials: "include",
         headers: { "x-requested-with": "XMLHttpRequest" },
