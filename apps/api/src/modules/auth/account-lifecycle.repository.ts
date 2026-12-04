@@ -170,12 +170,17 @@ export function createAccountLifecycleRepository(
 
         await transaction.user.update({
           where: { id: token.userId },
-          data: { passwordHash, failedLoginCount: 0, lockedUntil: null },
+          data: { passwordHash, passwordChangedAt: now, failedLoginCount: 0, lockedUntil: null },
           select: { id: true },
         });
         await transaction.refreshToken.updateMany({
           where: { userId: token.userId, revokedAt: null },
           data: { revokedAt: now },
+        });
+        // Invalidate all other reset password tokens for this user
+        await transaction.emailToken.updateMany({
+          where: { userId: token.userId, type: EmailTokenType.RESET_PASSWORD, usedAt: null },
+          data: { usedAt: now },
         });
         return token.user;
       });
@@ -207,7 +212,7 @@ export function createAccountLifecycleRepository(
 
           await transaction.user.update({
             where: { id: token.userId },
-            data: { email: token.targetEmail, emailVerifiedAt: now },
+            data: { email: token.targetEmail, emailVerifiedAt: now, passwordChangedAt: now },
             select: { id: true },
           });
           return {
@@ -244,12 +249,16 @@ export function createAccountLifecycleRepository(
       await client.$transaction([
         client.user.update({
           where: { id: userId },
-          data: { passwordHash, failedLoginCount: 0, lockedUntil: null },
+          data: { passwordHash, passwordChangedAt: now, failedLoginCount: 0, lockedUntil: null },
           select: { id: true },
         }),
         client.refreshToken.updateMany({
           where: { userId, revokedAt: null },
           data: { revokedAt: now },
+        }),
+        client.emailToken.updateMany({
+          where: { userId, type: EmailTokenType.RESET_PASSWORD, usedAt: null },
+          data: { usedAt: now },
         }),
       ]);
     },

@@ -34,6 +34,7 @@ function user(id: string, role: UserRole): AuthUser {
     role,
     preferredLocale: "en",
     emailVerifiedAt: null,
+    passwordChangedAt: null,
     isActive: true,
     failedLoginCount: 0,
     lockedUntil: null,

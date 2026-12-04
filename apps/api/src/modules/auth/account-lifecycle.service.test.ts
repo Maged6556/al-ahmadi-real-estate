@@ -89,7 +89,7 @@ describe("AccountLifecycleService", () => {
 
   it("sends email-change verification to the requested address without updating it yet", async () => {
     vi.mocked(repository.findUserByEmail).mockResolvedValueOnce(null);
-    await service.requestEmailChange(user.id, " New.Address@Example.com ");
+    await service.requestEmailChange(user.id, " New.Address@Example.com ", "current-password");
     const input = vi.mocked(repository.createToken).mock.calls[0]?.[0];
     expect(input?.type).toBe(EmailTokenType.CHANGE_EMAIL);
     expect(input?.targetEmail).toBe("new.address@example.com");

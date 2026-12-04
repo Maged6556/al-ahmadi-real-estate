@@ -7,13 +7,16 @@ type AuthUser = {
   role: string;
 };
 
+function getAllowedOrigin(): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL;
+  if (configured) return configured;
+  throw new Error("NEXT_PUBLIC_SITE_URL must be set");
+}
+
 export async function getServerAuth(): Promise<AuthUser | null> {
   try {
     const cookieStore = await cookies();
-    const h = await headers();
-    const host = h.get("x-forwarded-host") ?? h.get("host");
-    const proto = h.get("x-forwarded-proto") ?? "https";
-    const origin = process.env.NEXT_PUBLIC_SITE_URL ?? `${proto}://${host}`;
+    const origin = getAllowedOrigin();
 
     const response = await fetch(`${origin}/api/auth/me`, {
       headers: {
