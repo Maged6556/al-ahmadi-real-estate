@@ -48,8 +48,6 @@ export function LifecycleForm({
     event.preventDefault();
     const form = event.currentTarget;
     const formData = new FormData(form);
-    const apiBase =
-      process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000";
     const path =
       mode === "verify"
         ? "verify-email"
@@ -67,9 +65,10 @@ export function LifecycleForm({
     setFeedback(null);
     try {
       const response = await fetch(
-        `${apiBase.replace(/\/+$/, "")}/api/auth/${path}`,
+        `/api/auth/${path}`,
         {
           method: "POST",
+          credentials: "include",
           headers: {
             "content-type": "application/json",
             "x-requested-with": "XMLHttpRequest",

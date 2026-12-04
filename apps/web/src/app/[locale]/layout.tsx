@@ -8,6 +8,7 @@ import { SiteFooter } from "../../components/site-footer";
 import { SiteHeader } from "../../components/site-header";
 import { CookieConsent } from "../../components/cookie-consent";
 import { AdSenseAuto } from "../../components/adsense";
+import { AdSenseLoader } from "../../components/adsense-loader";
 import { requireLocale } from "../../lib/route-locale";
 import { getCspNonce } from "../../lib/csp";
 import { getServerAuth } from "../../lib/auth-server";
@@ -122,11 +123,6 @@ export default async function LocaleLayout({
             __html: `(function(){try{var t=localStorage.getItem('theme');var m=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(!t&&m)){document.documentElement.setAttribute('data-theme','dark');}else{document.documentElement.setAttribute('data-theme','light');}}catch(e){}})();`,
           }}
         />
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5334818925117168"
-          crossOrigin="anonymous"
-        />
         <link rel="preconnect" href="https://res.cloudinary.com" />
         <script
           nonce={nonce}
@@ -137,6 +133,7 @@ export default async function LocaleLayout({
         />
       </head>
       <body suppressHydrationWarning>
+        <AdSenseLoader />
         <a className="skip-link" href="#main-content">
           {locale === "ar" ? "انتقل إلى المحتوى" : "Skip to content"}
         </a>

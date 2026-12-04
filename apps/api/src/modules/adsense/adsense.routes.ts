@@ -4,6 +4,8 @@ import {
   type Response,
   type NextFunction,
 } from "express";
+import { requireAuth } from "../../middleware/auth.js";
+import type { AuthService } from "../auth/auth.service.js";
 import {
   getAuthUrl,
   getTokensFromCode,
@@ -31,8 +33,15 @@ function toString(param: string | string[] | undefined): string | undefined {
   return param;
 }
 
-export function createAdsenseRouter() {
+export function createAdsenseRouter(authService: AuthService) {
   const router = Router();
+  const authenticate = requireAuth(authService);
+
+  router.use(authenticate);
+  router.use((_request, response, next) => {
+    response.setHeader("Cache-Control", "no-store");
+    next();
+  });
 
   router.get("/auth-url", (_req: Request, res: Response) => {
     const url = getAuthUrl();
@@ -43,7 +52,7 @@ export function createAdsenseRouter() {
     "/callback",
     async (req: Request, res: Response, next: NextFunction) => {
       try {
-        const { code } = req.query;
+        const { code, state } = req.query;
         if (!code || typeof code !== "string") {
           throw new AppError(
             400,
@@ -51,7 +60,14 @@ export function createAdsenseRouter() {
             "Authorization code is required",
           );
         }
-        const tokens = await getTokensFromCode(code);
+        if (!state || typeof state !== "string") {
+          throw new AppError(
+            400,
+            "INVALID_STATE",
+            "State parameter is required",
+          );
+        }
+        const tokens = await getTokensFromCode(code, state);
         setCachedTokens(tokens);
         res.json({ success: true, message: "AdSense connected successfully" });
       } catch (error) {

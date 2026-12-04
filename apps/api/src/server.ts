@@ -1,3 +1,6 @@
+// OpenTelemetry instrumentation must be loaded first
+import "./instrumentation.js";
+
 import Redis from "ioredis";
 import { createApp } from "./app.js";
 import { prisma } from "./lib/prisma.js";

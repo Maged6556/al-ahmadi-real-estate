@@ -38,10 +38,10 @@ describe("media environment configuration", () => {
     expect(config.MEDIA_MAX_IMAGE_PIXELS).toBe(40_000_000);
   });
 
-  it("requires complete Cloudinary credentials in production", () => {
+  it("requires a complete media provider in production", () => {
     expect(() =>
       parseEnv({ ...requiredEnvironment, NODE_ENV: "production" }),
-    ).toThrow(/CLOUDINARY_CLOUD_NAME/);
+    ).toThrow(/Configure R2 or Cloudinary/);
 
     expect(() =>
       parseEnv({
@@ -50,6 +50,29 @@ describe("media environment configuration", () => {
         CLOUDINARY_CLOUD_NAME: "test-cloud",
       }),
     ).toThrow(/CLOUDINARY_CLOUD_NAME/);
+  });
+
+  it("accepts complete R2 configuration and rejects partial credentials", () => {
+    const r2Environment = {
+      ...requiredEnvironment,
+      NODE_ENV: "production",
+      EMAIL_FROM: "Al-ahmadi <no-reply@real-domain.test>",
+      WEB_BASE_URL: "https://real-domain.test",
+      R2_ACCOUNT_ID: "1234567890abcdef1234567890abcdef",
+      R2_ACCESS_KEY_ID: "test-access-key",
+      R2_SECRET_ACCESS_KEY: "test-secret-key",
+      R2_BUCKET_NAME: "property-images",
+      R2_PUBLIC_BASE_URL: "https://images.real-domain.test",
+    };
+    const config = parseEnv(r2Environment);
+    expect(config.R2_BUCKET_NAME).toBe("property-images");
+
+    expect(() =>
+      parseEnv({ ...r2Environment, R2_SECRET_ACCESS_KEY: undefined }),
+    ).toThrow(/R2 account ID/);
+    expect(() =>
+      parseEnv({ ...r2Environment, R2_PUBLIC_BASE_URL: "http://images.test" }),
+    ).toThrow(/R2_PUBLIC_BASE_URL/);
   });
 
   it("accepts complete production credentials and validates cloud names", () => {

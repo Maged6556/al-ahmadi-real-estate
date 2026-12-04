@@ -19,7 +19,7 @@ const ACCESS_TOKEN_AUDIENCE = "al-ahmadi-web";
 
 export type PublicUser = Pick<
   AuthUser,
-  "id" | "email" | "name" | "role" | "preferredLocale" | "emailVerifiedAt"
+  "id" | "email" | "name" | "role" | "preferredLocale" | "emailVerifiedAt" | "passwordChangedAt"
 >;
 
 export type AuthSession = {
@@ -38,6 +38,7 @@ function toPublicUser(user: AuthUser): PublicUser {
     role: user.role,
     preferredLocale: user.preferredLocale,
     emailVerifiedAt: user.emailVerifiedAt,
+    passwordChangedAt: user.passwordChangedAt,
   };
 }
 
@@ -169,6 +170,7 @@ export class AuthService {
     }
 
     let userId: string;
+    let tokenPwdChanged: string | null;
 
     try {
       const { payload } = await jwtVerify(accessToken, this.accessTokenSecret, {
@@ -182,6 +184,7 @@ export class AuthService {
       }
 
       userId = payload.sub;
+      tokenPwdChanged = typeof payload.pwdChanged === "string" ? payload.pwdChanged : null;
     } catch {
       return null;
     }
@@ -189,6 +192,11 @@ export class AuthService {
     const user = await this.repository.findUserById(userId);
 
     if (!user?.isActive) {
+      return null;
+    }
+
+    // Check if token was issued before password change
+    if (tokenPwdChanged && user.passwordChangedAt && new Date(tokenPwdChanged) < user.passwordChangedAt) {
       return null;
     }
 
@@ -225,13 +233,14 @@ export class AuthService {
       });
     }
 
-    const accessToken = await new SignJWT({ tokenUse: "access" })
+    const accessToken = await new SignJWT({ tokenUse: "access", pwdChanged: user.passwordChangedAt?.toISOString() ?? null })
       .setProtectedHeader({ alg: "HS256", typ: "JWT" })
       .setSubject(user.id)
       .setIssuer(ACCESS_TOKEN_ISSUER)
       .setAudience(ACCESS_TOKEN_AUDIENCE)
       .setIssuedAt()
       .setExpirationTime(`${this.config.accessTokenTtlSeconds}s`)
+      .setNotBefore("0s")
       .sign(this.accessTokenSecret);
 
     return {

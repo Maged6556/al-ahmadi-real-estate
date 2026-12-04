@@ -26,7 +26,7 @@ This runbook targets a fresh Ubuntu LTS VPS with Docker Engine and the Docker Co
    openssl rand -hex 32
    ```
 
-   Set all three Cloudinary credentials. Set a verified Resend `RESEND_API_KEY`, `EMAIL_FROM` on the verified sender domain, and `WEB_BASE_URL=https://<your-domain>` for account email. Set `ADMIN_EMAIL` and a unique `ADMIN_PASSWORD` only for the initial admin seed. Set `BROKER_LICENSE_NUMBER` if the broker registration number should appear in the footer. Never commit `.env` or paste secrets into CI logs.
+  Configure either all three Cloudinary credentials or all five `R2_*` values (`R2_PUBLIC_BASE_URL` must be HTTPS). R2 is preferred if both providers are configured. Set `NEXT_PUBLIC_R2_PUBLIC_BASE_URL` as a GitHub Actions variable with the same public URL so the web image is built with its image host allowlisted. Set a verified Resend `RESEND_API_KEY`, `EMAIL_FROM` on the verified sender domain, and `WEB_BASE_URL=https://<your-domain>` for account email. Set `ADMIN_EMAIL` and a unique `ADMIN_PASSWORD` only for the initial admin seed. Set `BROKER_LICENSE_NUMBER` if the broker registration number should appear in the footer. Never commit `.env` or paste secrets into CI logs.
 
 5. Obtain the TLS certificate before starting the proxy. Install Certbot on the host and run:
 

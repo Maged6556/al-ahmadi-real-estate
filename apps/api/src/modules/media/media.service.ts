@@ -27,9 +27,15 @@ function invalidImage() {
 }
 
 export function detectImageMime(buffer: unknown): SupportedImageMime | null {
+  // Explicit type guard: reject arrays, strings, and other non-Buffer types
+  // to prevent type confusion through parameter tampering
   if (!Buffer.isBuffer(buffer)) return null;
+  if (Array.isArray(buffer)) return null;
+  if (typeof buffer === "string") return null;
 
-  const buf = buffer;
+  // TypeScript narrows to Buffer after Buffer.isBuffer check
+  const buf: Buffer = buffer;
+
   if (
     buf.length >= 3 &&
     buf[0] === 0xff &&
@@ -69,41 +75,60 @@ export async function sanitizeImage(
   maxImageBytes: unknown = MAX_IMAGE_BYTES,
   maxImagePixels: unknown = MAX_IMAGE_PIXELS,
 ): Promise<SanitizedImage> {
-  // Type guards with proper narrowing
+  // Type guards with proper narrowing - explicitly reject arrays, strings, and other
+  // non-Buffer types to prevent type confusion through parameter tampering
   if (!Buffer.isBuffer(buffer)) {
     throw invalidImage();
   }
-  const buf = buffer;
+  if (Array.isArray(buffer)) {
+    throw invalidImage();
+  }
+  if (typeof buffer === "string") {
+    throw invalidImage();
+  }
+  const buf: Buffer = buffer;
   if (buf.length === 0) {
     throw invalidImage();
   }
 
-  const maxBytes: number =
-    typeof maxImageBytes === "number" &&
-    Number.isSafeInteger(maxImageBytes) &&
-    maxImageBytes > 0
-      ? maxImageBytes
-      : MAX_IMAGE_BYTES;
+  // Validate maxImageBytes - must be a safe integer, not an array/string
+  if (
+    typeof maxImageBytes !== "number" ||
+    !Number.isSafeInteger(maxImageBytes) ||
+    maxImageBytes <= 0
+  ) {
+    throw invalidImage();
+  }
+  const maxBytes: number = maxImageBytes;
   if (buf.length > maxBytes) {
     throw invalidImage();
   }
 
-  const validMime: SupportedImageMime | null =
-    claimedMime === "image/jpeg" ||
-    claimedMime === "image/png" ||
-    claimedMime === "image/webp"
-      ? (claimedMime as SupportedImageMime)
-      : null;
-  if (!validMime || detectImageMime(buf) !== validMime) {
+  // Validate claimedMime - must be a string literal, not an array/string
+  if (typeof claimedMime !== "string") {
+    throw invalidImage();
+  }
+  if (
+    claimedMime !== "image/jpeg" &&
+    claimedMime !== "image/png" &&
+    claimedMime !== "image/webp"
+  ) {
+    throw invalidImage();
+  }
+  const validMime: SupportedImageMime = claimedMime;
+  if (detectImageMime(buf) !== validMime) {
     throw invalidImage();
   }
 
-  const maxPixels: number =
-    typeof maxImagePixels === "number" &&
-    Number.isSafeInteger(maxImagePixels) &&
-    maxImagePixels > 0
-      ? maxImagePixels
-      : MAX_IMAGE_PIXELS;
+  // Validate maxImagePixels - must be a safe integer, not an array/string
+  if (
+    typeof maxImagePixels !== "number" ||
+    !Number.isSafeInteger(maxImagePixels) ||
+    maxImagePixels <= 0
+  ) {
+    throw invalidImage();
+  }
+  const maxPixels: number = maxImagePixels;
 
   try {
     const image = sharp(buffer, {
@@ -247,6 +272,8 @@ export class MediaService {
     const stored = await storage.uploadImage({
       publicId,
       buffer: sanitized.buffer,
+      width: sanitized.width,
+      height: sanitized.height,
     });
 
     try {
@@ -265,7 +292,7 @@ export class MediaService {
         console.error(
           JSON.stringify({
             level: "error",
-            event: "orphaned_cloudinary_media",
+            event: "orphaned_media_object",
             publicId: stored.publicId,
           }),
         );
@@ -298,7 +325,7 @@ export class MediaService {
         console.error(
           JSON.stringify({
             level: "error",
-            event: "orphaned_cloudinary_media",
+            event: "orphaned_media_object",
             publicId: media.publicId,
             reason: "storage_unavailable_during_delete",
           }),
@@ -310,7 +337,7 @@ export class MediaService {
           console.error(
             JSON.stringify({
               level: "error",
-              event: "orphaned_cloudinary_media",
+              event: "orphaned_media_object",
               publicId: media.publicId,
               errorName: error instanceof Error ? error.name : "UnknownError",
             }),
