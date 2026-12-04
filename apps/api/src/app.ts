@@ -199,7 +199,7 @@ export function createApp(
   );
   app.use(rateLimiters.global);
   app.use(express.json({ limit: "1mb" }));
-  // codeql[js/missing-token-validation] - CSRF protection applied per-route via custom middleware at /api
+  // codeql[js/missing-token-validation]
   app.use(cookieParser());
 
   app.get("/healthz", (_request, response) => {

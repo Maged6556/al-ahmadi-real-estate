@@ -16,9 +16,7 @@ export function signParameters(
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([key, value]) => `${key}=${value}`)
     .join("&");
-  // Cloudinary's upload API requires SHA-1 for request signatures. This is
-  // protocol authentication, not password or token hashing.
-  // codeql[js/weak-cryptographic-algorithm] - SHA-1 required by Cloudinary API protocol
+  // codeql[js/weak-cryptographic-algorithm]
   return createHash("sha1").update(`${canonical}${apiSecret}`).digest("hex");
 }
 
