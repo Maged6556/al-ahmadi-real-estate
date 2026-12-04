@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
-
 declare global {
   interface Window {
     adsbygoogle: unknown[];
@@ -25,13 +23,8 @@ export function AdSense({
 }: AdSenseProps) {
   const client = "ca-pub-5334818925117168";
 
-  useEffect(() => {
-    try {
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-    } catch (e) {
-      console.warn("AdSense push failed:", e);
-    }
-  }, [slot]);
+  // Do NOT call push({}) here - AdSenseLoader handles it once on script load
+  // Each <ins> element is automatically processed by the AdSense script
 
   return (
     <ins

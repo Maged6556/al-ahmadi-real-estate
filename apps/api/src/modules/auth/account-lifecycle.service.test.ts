@@ -9,6 +9,9 @@ import type {
 import { AccountLifecycleService } from "./account-lifecycle.service.js";
 import type { MailMessage, MailQueue } from "./mail.queue.js";
 
+const PASSWORD_HASH_COST = 12;
+const passwordHash = await bcrypt.hash("current-password", PASSWORD_HASH_COST);
+
 const user: LifecycleUser = {
   id: "c6f7d8f6-04ac-44d5-81e2-7e06a9e3aa54",
   email: "person@example.com",
@@ -19,7 +22,7 @@ const user: LifecycleUser = {
   termsAcceptedAt: new Date("2026-11-02T00:00:00.000Z"),
   termsVersion: "2026-11-v1",
   privacyVersion: "2026-11-v1",
-  passwordHash: "existing-password-hash",
+  passwordHash,
   isActive: true,
 };
 
@@ -89,7 +92,7 @@ describe("AccountLifecycleService", () => {
 
   it("sends email-change verification to the requested address without updating it yet", async () => {
     vi.mocked(repository.findUserByEmail).mockResolvedValueOnce(null);
-    await service.requestEmailChange(user.id, " New.Address@Example.com ");
+    await service.requestEmailChange(user.id, " New.Address@Example.com ", "current-password");
     const input = vi.mocked(repository.createToken).mock.calls[0]?.[0];
     expect(input?.type).toBe(EmailTokenType.CHANGE_EMAIL);
     expect(input?.targetEmail).toBe("new.address@example.com");

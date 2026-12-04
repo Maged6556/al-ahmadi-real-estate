@@ -1,4 +1,5 @@
 import { google } from "googleapis";
+import { createHash, randomBytes } from "node:crypto";
 
 interface TokenData {
   access_token: string;
@@ -6,8 +7,10 @@ interface TokenData {
   scope: string;
   token_type: string;
   expiry_date: number;
+  code_verifier?: string;
 }
 
+const stateStore = new Map<string, { codeVerifier: string; expiresAt: number }>();
 let cachedTokens: TokenData | null = null;
 
 function getOAuth2Client() {
@@ -24,19 +27,43 @@ function getOAuth2Client() {
   return new google.auth.OAuth2(clientId, clientSecret, redirectUri);
 }
 
+function generateCodeVerifier() {
+  return randomBytes(32).toString("base64url");
+}
+
+function generateCodeChallenge(verifier: string) {
+  return createHash("sha256").update(verifier).digest("base64url");
+}
+
 export function getAuthUrl(
   scopes: string[] = ["https://www.googleapis.com/auth/adsense.readonly"],
 ) {
   const oauth2Client = getOAuth2Client();
+  const codeVerifier = generateCodeVerifier();
+  const codeChallenge = generateCodeChallenge(codeVerifier);
+  const state = randomBytes(16).toString("base64url");
+  
+  stateStore.set(state, { codeVerifier, expiresAt: Date.now() + 10 * 60 * 1000 });
+  
   return oauth2Client.generateAuthUrl({
     access_type: "offline",
     scope: scopes,
     prompt: "consent",
-  });
+    state,
+    code_challenge: codeChallenge,
+    code_challenge_method: "S256",
+  } as Parameters<typeof oauth2Client.generateAuthUrl>[0]);
 }
 
-export async function getTokensFromCode(code: string): Promise<TokenData> {
+export async function getTokensFromCode(code: string, state: string): Promise<TokenData> {
+  const stored = stateStore.get(state);
+  if (!stored || stored.expiresAt < Date.now()) {
+    throw new Error("Invalid or expired state parameter");
+  }
+  stateStore.delete(state);
+  
   const oauth2Client = getOAuth2Client();
+  oauth2Client.setCredentials({ code_verifier: stored.codeVerifier } as Parameters<typeof oauth2Client.setCredentials>[0]);
   const { tokens } = await oauth2Client.getToken(code);
   return tokens as TokenData;
 }

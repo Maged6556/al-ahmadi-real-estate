@@ -9,6 +9,7 @@ export type AuthUser = {
   role: UserRole;
   preferredLocale: string;
   emailVerifiedAt: Date | null;
+  passwordChangedAt: Date | null;
   isActive: boolean;
   failedLoginCount: number;
   lockedUntil: Date | null;
@@ -65,6 +66,7 @@ const authUserSelect = {
   role: true,
   preferredLocale: true,
   emailVerifiedAt: true,
+  passwordChangedAt: true,
   isActive: true,
   failedLoginCount: true,
   lockedUntil: true,

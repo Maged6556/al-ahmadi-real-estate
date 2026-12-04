@@ -184,10 +184,18 @@ export class AccountLifecycleService {
     });
   }
 
-  async requestEmailChange(userId: string, newEmail: string) {
+  async requestEmailChange(userId: string, newEmail: string, currentPassword: string) {
     const user = await this.repository.findUserById(userId);
     if (!user?.isActive) {
       throw new AppError(404, "ACCOUNT_NOT_FOUND", "Account not found.");
+    }
+
+    if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
+      throw new AppError(
+        400,
+        "INVALID_CURRENT_PASSWORD",
+        "Current password is incorrect.",
+      );
     }
 
     const normalizedEmail = newEmail.trim().toLowerCase();

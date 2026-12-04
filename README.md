@@ -7,7 +7,7 @@ Bilingual (Arabic RTL / English LTR) real-estate marketing platform for Al-ahmad
 ## Monorepo & Stack
 
 - **`apps/web`** — Next.js 16 (App Router, React 19, TypeScript) public storefront and localized admin dashboard
-- **`apps/api`** — Express 5 (TypeScript), Prisma 6 (PostgreSQL), Redis + BullMQ, Sharp, Cloudinary, Resend
+- **`apps/api`** — Express 5 (TypeScript), Prisma 6 (PostgreSQL), Redis + BullMQ, Sharp, Cloudflare R2 or Cloudinary, Resend
 - **`packages/shared`** — Shared types, locale definitions (`ar` / `en`), and legal/domain constants
 
 ## Requirements
@@ -29,7 +29,7 @@ The development database and Redis ports bind to loopback only. Compose requires
 
 To run the apps directly on the host, start PostgreSQL 16 and Redis 7 locally, then run `pnpm dev`.
 
-Cloudinary credentials are required to use media uploads and are mandatory in production. In development, leave `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` unset until a Cloudinary account is configured; media endpoints return a clear service-unavailable response in that case.
+Media uploads support Cloudflare R2 or Cloudinary. Configure all five `R2_*` values in `.env` to use R2; the public base URL must be HTTPS. R2 is selected when both providers are configured. Otherwise, set all three Cloudinary values. Production requires one complete provider; development can run without media storage, in which case media endpoints return a clear service-unavailable response. Keep R2 access keys in the API environment only. For Next.js image optimization, set `NEXT_PUBLIC_R2_PUBLIC_BASE_URL` to the same public base URL when building the web app.
 
 ## Production operations (Phase 8)
 
@@ -53,7 +53,7 @@ Registration requires acceptance of the localized Terms and Privacy templates an
 
 The public site is available in Arabic at `/ar` and English at `/en`; `/` redirects to the locale cookie or Arabic by default. It includes the home page, searchable and filterable listings, listing details, About, Contact, and login/registration pages. Set `NEXT_PUBLIC_SITE_URL` to the canonical public origin. Server-side listing requests use `API_INTERNAL_BASE_URL` (Compose sets this to `http://api:4000`); browser authentication uses `NEXT_PUBLIC_API_BASE_URL`.
 
-Public listing cards and details do not expose prices or exact addresses. Listing inquiry and contact actions open WhatsApp using the configured business number. Cloudinary image URLs are enabled for Next.js image optimization. Public listing fetches are tagged for the existing API-triggered revalidation route (`/api/revalidate`).
+Public listing cards and details do not expose prices or exact addresses. Listing inquiry and contact actions open WhatsApp using the configured business number. Cloudinary and configured R2 image URLs are enabled for Next.js image optimization. Public listing fetches are tagged for the existing API-triggered revalidation route (`/api/revalidate`).
 
 ### UI, Typography & Theming
 
@@ -96,7 +96,7 @@ Rate limits use Redis: 300 API requests per 15 minutes per IP, 30 auth requests 
 - Phase 2: Prisma domain schema, PostgreSQL migration, admin-only seed, and typed repository layer.
 - Phase 3: register/login/logout/refresh/me, rotating hashed refresh sessions, RBAC middleware, and Redis-backed API/auth rate limits.
 - Phase 4: public/admin listing APIs, server-side filters and facets, price-free public DTOs, audit logs, and on-demand cache revalidation.
-- Phase 5: admin-only signed media grants, image validation/EXIF stripping, Cloudinary storage, media reorder/cover/delete, and upload audit records.
+- Phase 5: admin-only signed media grants, image validation/EXIF stripping, R2/Cloudinary storage, media reorder/cover/delete, and upload audit records.
 - Phase 6: bilingual public site, locale-aware routes, search/filter/pagination, listing details and WhatsApp inquiries, SEO metadata, responsive RTL/LTR presentation, and localized auth forms.
 - Phase 7: localized admin dashboard, listing management, media controls, basic operational stats, and ADMIN-only audit history.
 - Phase 8: multi-stage production images, isolated production Compose stack, Nginx TLS proxy, CI/CD with image scanning, health checks, SHA-based rollback, and backup/isolated restore tooling.
@@ -127,6 +127,6 @@ Admin listing mutations write an audit record in the same database transaction a
 
 ## Media uploads (Phase 5)
 
-Images are uploaded through a short-lived, single-use grant bound to the authenticated ADMIN, listing, and declared MIME type. `POST /api/admin/media/sign` issues a five-minute grant; clients then send the raw file to the returned `uploadUrl` (`POST /api/admin/media`) as `application/octet-stream`, with `X-Upload-Token` and `X-Upload-Content-Type`. Both requests require the normal CSRF header. `MEDIA_MAX_IMAGE_BYTES`, `MEDIA_MAX_IMAGE_PIXELS`, and `MEDIA_MAX_PER_LISTING` configure limits (defaults: 10 MiB, 40 megapixels, and 20 media items per listing). Only JPEG, PNG, and WebP magic bytes are accepted. The API decodes and re-encodes accepted images as WebP with Sharp, stripping EXIF and other source metadata before sending them to Cloudinary. Cloudinary credentials are never sent to the browser, and images are served from Cloudinary rather than the application origin. An administrator may also link an HTTPS direct `.mp4` or `.webm` file with `POST /api/admin/media/video-link`; the API does not fetch external video URLs.
+Images are uploaded through a short-lived, single-use grant bound to the authenticated ADMIN, listing, and declared MIME type. `POST /api/admin/media/sign` issues a five-minute grant; clients then send the raw file to the returned `uploadUrl` (`POST /api/admin/media`) as `application/octet-stream`, with `X-Upload-Token` and `X-Upload-Content-Type`. Both requests require the normal CSRF header. `MEDIA_MAX_IMAGE_BYTES`, `MEDIA_MAX_IMAGE_PIXELS`, and `MEDIA_MAX_PER_LISTING` configure limits (defaults: 10 MiB, 40 megapixels, and 20 media items per listing). Only JPEG, PNG, and WebP magic bytes are accepted. The API decodes and re-encodes accepted images as WebP with Sharp, stripping EXIF and other source metadata before sending them to R2 or Cloudinary. Storage credentials are never sent to the browser, and images are served from the configured public media URL rather than the application origin. An administrator may also link an HTTPS direct `.mp4` or `.webm` file with `POST /api/admin/media/video-link`; the API does not fetch external video URLs.
 
 `DELETE /api/admin/media/:id` removes a media item and promotes the next ordered item if the cover was deleted. `PATCH /api/admin/media/reorder` requires the complete media list, contiguous sort positions, and exactly one cover. Listings are limited to 20 media items. Uploads, links, deletions, and reorder operations are audited and trigger on-demand page revalidation; updates are near-real-time, not websocket events. External video URLs are displayed as browser-native video sources; automatic video uploads are not supported.

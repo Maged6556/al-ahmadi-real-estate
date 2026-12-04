@@ -45,7 +45,7 @@ export function parseConsentCookie(
   }
 }
 
-function readConsentCookie() {
+export function readConsentCookie() {
   const entry = document.cookie
     .split("; ")
     .find((cookie) => cookie.startsWith(`${CONSENT_COOKIE}=`));

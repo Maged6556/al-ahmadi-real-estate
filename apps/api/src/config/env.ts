@@ -33,6 +33,30 @@ const envSchema = z
     ),
     CLOUDINARY_API_KEY: optionalEnvString,
     CLOUDINARY_API_SECRET: optionalEnvString,
+    R2_ACCOUNT_ID: z.preprocess(
+      (value) => (value === "" ? undefined : value),
+      z
+        .string()
+        .regex(/^[a-f0-9]{32}$/i)
+        .optional(),
+    ),
+    R2_ACCESS_KEY_ID: optionalEnvString,
+    R2_SECRET_ACCESS_KEY: optionalEnvString,
+    R2_BUCKET_NAME: z.preprocess(
+      (value) => (value === "" ? undefined : value),
+      z
+        .string()
+        .regex(/^[a-z0-9.-]{3,63}$/)
+        .optional(),
+    ),
+    R2_PUBLIC_BASE_URL: z.preprocess(
+      (value) => (value === "" ? undefined : value),
+      z
+        .string()
+        .url()
+        .refine((value) => new URL(value).protocol === "https:")
+        .optional(),
+    ),
     MEDIA_MAX_IMAGE_BYTES: z.coerce
       .number()
       .int()
@@ -62,6 +86,14 @@ const envSchema = z
       env.CLOUDINARY_API_SECRET,
     ];
     const configured = cloudinaryValues.filter(Boolean).length;
+    const r2Values = [
+      env.R2_ACCOUNT_ID,
+      env.R2_ACCESS_KEY_ID,
+      env.R2_SECRET_ACCESS_KEY,
+      env.R2_BUCKET_NAME,
+      env.R2_PUBLIC_BASE_URL,
+    ];
+    const r2Configured = r2Values.filter(Boolean).length;
 
     if (configured !== 0 && configured !== cloudinaryValues.length) {
       context.addIssue({
@@ -72,11 +104,24 @@ const envSchema = z
       });
     }
 
-    if (env.NODE_ENV === "production" && configured === 0) {
+    if (r2Configured !== 0 && r2Configured !== r2Values.length) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
-        path: ["CLOUDINARY_CLOUD_NAME"],
-        message: "Cloudinary configuration is required in production.",
+        path: ["R2_ACCOUNT_ID"],
+        message:
+          "R2 account ID, access key, secret key, bucket name, and public base URL must be set together.",
+      });
+    }
+
+    if (
+      env.NODE_ENV === "production" &&
+      configured === 0 &&
+      r2Configured === 0
+    ) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["R2_ACCOUNT_ID"],
+        message: "Configure R2 or Cloudinary media storage in production.",
       });
     }
 
