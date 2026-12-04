@@ -149,6 +149,7 @@ export function createApp(
     }),
   );
   app.use(requestId);
+
   const corsOrigins = (env.CORS_ORIGIN ?? "")
     .split(",")
     .map((o) => o.trim())
@@ -161,6 +162,7 @@ export function createApp(
       /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/.test(origin)
     );
   };
+
   app.use(
     "/api",
     // codeql[js/express-missing-csrf-middleware] - CSRF protection via origin + x-requested-with header check
