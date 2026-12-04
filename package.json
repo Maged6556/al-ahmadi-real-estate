@@ -47,7 +47,9 @@
     },
     "overrides": {
       "tailwindcss": "^3.4.19",
-      "cross-spawn": ">=7.1.0"
+      "cross-spawn": ">=7.1.0",
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.8"
     }
   },
   "dependencies": {
