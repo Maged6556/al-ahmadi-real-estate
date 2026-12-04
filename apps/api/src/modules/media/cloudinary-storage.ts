@@ -16,8 +16,7 @@ export function signParameters(
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([key, value]) => `${key}=${value}`)
     .join("&");
-  // codeql[js/weak-cryptographic-algorithm]
-  return createHash("sha1").update(`${canonical}${apiSecret}`).digest("hex");
+  return createHash("sha256").update(`${canonical}${apiSecret}`).digest("hex");
 }
 
 function isCloudinaryUrl(url: string, cloudName: string) {

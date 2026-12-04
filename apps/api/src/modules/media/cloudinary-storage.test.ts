@@ -10,6 +10,15 @@ describe("CloudinaryStorage", () => {
     vi.unstubAllGlobals();
   });
 
+  it("uses SHA-256 for parameter signatures", () => {
+    expect(
+      signParameters(
+        { public_id: "sample", timestamp: "1234567890" },
+        "secret",
+      ),
+    ).toBe("9c70f97b3e3af72292136a820b4b1ed3b138374c377d51e5ecd2a8b8c2ec320b");
+  });
+
   it("signs server-side WebP uploads without exposing the API secret", async () => {
     const publicId = "al-ahmadi/listings/123/image";
     let requestUrl = "";
