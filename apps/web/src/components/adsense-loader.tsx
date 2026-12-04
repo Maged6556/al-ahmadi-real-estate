@@ -10,7 +10,7 @@ export function AdSenseLoader() {
       if (!consent?.marketing) return;
 
       // Check if already loaded
-      if (window.adsbygoogle || document.querySelector('script[src*="adsbygoogle.js"]')) {
+      if (document.querySelector('script[src*="adsbygoogle.js"]')) {
         return;
       }
 
@@ -19,9 +19,6 @@ export function AdSenseLoader() {
       script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5334818925117168";
       script.crossOrigin = "anonymous";
       document.head.appendChild(script);
-
-      window.adsbygoogle = window.adsbygoogle || [];
-      window.adsbygoogle.push({});
     };
 
     // Check on mount
