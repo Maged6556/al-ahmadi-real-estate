@@ -4,6 +4,7 @@ import { AppError } from "../../lib/app-error.js";
 import { requireAuth } from "../../middleware/auth.js";
 import type { ApiRateLimiters } from "../../middleware/rate-limit.js";
 import { requireCsrfHeaders } from "../../middleware/csrf.js";
+import { asyncHandler } from "../../middleware/async-handler.js";
 import {
   resetPasswordSchema,
   resetRequestSchema,
@@ -90,7 +91,7 @@ export function createAuthRouter(
     "/register",
     csrf,
     limiters.register,
-    async (request, response) => {
+    asyncHandler(async (request, response) => {
       const input = registerSchema.parse(request.body);
       const session = await authService.register(input, metadataFrom(request));
       let verificationEmailQueued = false;
@@ -116,10 +117,10 @@ export function createAuthRouter(
           verificationEmailQueued,
         },
       });
-    },
+    }),
   );
 
-  router.post("/login", csrf, limiters.login, async (request, response) => {
+  router.post("/login", csrf, limiters.login, asyncHandler(async (request, response) => {
     const input = loginSchema.parse(request.body);
     const session = await authService.login(input, metadataFrom(request));
     setSessionCookies(response, session, config.cookieSecure);
@@ -127,9 +128,9 @@ export function createAuthRouter(
       data: { user: session.user },
       meta: { accessTokenExpiresIn: session.accessTokenExpiresIn },
     });
-  });
+  }));
 
-  router.post("/refresh", csrf, async (request, response, next) => {
+  router.post("/refresh", csrf, asyncHandler(async (request, response, next) => {
     try {
       const session = await authService.refresh(
         refreshCookie(request),
@@ -146,23 +147,23 @@ export function createAuthRouter(
       }
       next(error);
     }
-  });
+  }));
 
-  router.post("/logout", csrf, async (request, response) => {
+  router.post("/logout", csrf, asyncHandler(async (request, response) => {
     await authService.logout(refreshCookie(request));
     clearSessionCookies(response, config.cookieSecure);
     response.status(204).end();
-  });
+  }));
 
-  router.get("/me", authenticate, (request, response) => {
+  router.get("/me", authenticate, asyncHandler(async (request, response) => {
     if (!request.authUser) {
       throw new AppError(401, "UNAUTHENTICATED", "Authentication is required.");
     }
 
     response.status(200).json({ data: { user: request.authUser } });
-  });
+  }));
 
-  router.post("/verify-email", csrf, async (request, response) => {
+  router.post("/verify-email", csrf, asyncHandler(async (request, response) => {
     if (!lifecycle) {
       throw new AppError(
         503,
@@ -173,9 +174,9 @@ export function createAuthRouter(
     const { token } = verifyEmailSchema.parse(request.body);
     await lifecycle.confirmEmailLink(token);
     response.status(200).json({ data: { message: "Email address verified." } });
-  });
+  }));
 
-  router.post("/forgot-password", csrf, async (request, response) => {
+  router.post("/forgot-password", csrf, asyncHandler(async (request, response) => {
     if (!lifecycle) {
       throw new AppError(
         503,
@@ -194,9 +195,9 @@ export function createAuthRouter(
       );
     });
     response.status(200).json({ data: resetRequestResponse });
-  });
+  }));
 
-  router.post("/reset-password", csrf, async (request, response) => {
+  router.post("/reset-password", csrf, asyncHandler(async (request, response) => {
     if (!lifecycle) {
       throw new AppError(
         503,
@@ -207,13 +208,13 @@ export function createAuthRouter(
     const { token, password } = resetPasswordSchema.parse(request.body);
     await lifecycle.resetPassword(token, password);
     response.status(200).json({ data: { message: "Password updated." } });
-  });
+  }));
 
   router.post(
     "/resend-verification",
     csrf,
     authenticate,
-    async (request, response) => {
+    asyncHandler(async (request, response) => {
       if (!lifecycle || !request.authUser) {
         throw new AppError(
           503,
@@ -229,7 +230,7 @@ export function createAuthRouter(
           message: "If verification is needed, a new link has been sent.",
         },
       });
-    },
+    }),
   );
 
   return router;

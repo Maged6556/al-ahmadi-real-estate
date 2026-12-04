@@ -1,5 +1,14 @@
 import { z } from "zod";
 
+function normalizeRedisUrl(value: string): string {
+  const trimmed = value.trim().replace(/^["']|["']$/g, "");
+  if (/^[a-z]+:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+  // Default to redis:// (non-TLS). If host is rediss or requires TLS, use rediss://
+  return `redis://${trimmed}`;
+}
+
 const optionalEnvString = z.preprocess(
   (value) => (value === "" ? undefined : value),
   z.string().min(1).optional(),
@@ -13,7 +22,7 @@ const envSchema = z
     API_PORT: z.coerce.number().int().min(1).max(65535).default(4000),
     DATABASE_URL: z.string().url(),
     DIRECT_URL: z.string().url().optional(),
-    REDIS_URL: z.string().url(),
+    REDIS_URL: z.preprocess(normalizeRedisUrl, z.string().url()),
     CORS_ORIGIN: z.string().url().default("http://localhost:3000"),
     JWT_ACCESS_SECRET: z.string().min(32),
     WEB_REVALIDATION_URL: z

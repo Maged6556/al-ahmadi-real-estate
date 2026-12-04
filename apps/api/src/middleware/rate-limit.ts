@@ -51,6 +51,7 @@ function createLimiter(
     limit,
     standardHeaders: "draft-8",
     legacyHeaders: false,
+    passOnStoreError: true,
     store: new RedisStore({
       prefix: `al-ahmadi:rate-limit:${prefix}:`,
       sendCommand,

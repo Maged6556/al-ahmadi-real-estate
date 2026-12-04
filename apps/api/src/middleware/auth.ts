@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import { AppError } from "../lib/app-error.js";
 import type { AuthService } from "../modules/auth/auth.service.js";
 import { can, type Permission } from "../modules/auth/permissions.js";
+import { asyncHandler } from "./async-handler.js";
 
 function getAccessToken(request: Request) {
   const authorization = request.get("authorization");
@@ -15,7 +16,7 @@ function getAccessToken(request: Request) {
 }
 
 export function requireAuth(authService: AuthService) {
-  return async (request: Request, _response: Response, next: NextFunction) => {
+  return asyncHandler(async (request: Request, _response: Response, next: NextFunction) => {
     const user = await authService.authenticate(getAccessToken(request));
 
     if (!user) {
@@ -25,11 +26,11 @@ export function requireAuth(authService: AuthService) {
 
     request.authUser = user;
     next();
-  };
+  });
 }
 
 export function requirePermission(permission: Permission) {
-  return (request: Request, _response: Response, next: NextFunction) => {
+  return asyncHandler(async (request: Request, _response: Response, next: NextFunction) => {
     if (!request.authUser) {
       next(new AppError(401, "UNAUTHENTICATED", "Authentication is required."));
       return;
@@ -41,5 +42,5 @@ export function requirePermission(permission: Permission) {
     }
 
     next();
-  };
+  });
 }
