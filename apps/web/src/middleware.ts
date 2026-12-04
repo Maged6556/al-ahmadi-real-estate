@@ -44,7 +44,7 @@ function buildCspHeader(nonce: string): string {
   return directives.join("; ");
 }
 
-export function proxy(request: NextRequest) {
+export function middleware(request: NextRequest) {
   const localeCookie = request.cookies.get("locale")?.value;
   const locale = localeCookie === "en" ? "en" : "ar";
   const nonce = generateNonce();
