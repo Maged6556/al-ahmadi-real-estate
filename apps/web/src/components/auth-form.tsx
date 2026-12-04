@@ -137,8 +137,9 @@ export function AuthForm({
     setFieldErrors({});
 
     try {
+      const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
       const response = await fetch(
-        `/api/auth/${mode}`,
+        `${apiBase}/api/auth/${mode}`,
         {
           method: "POST",
           credentials: "include",
