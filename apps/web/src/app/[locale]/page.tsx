@@ -1,9 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
-import { motion } from "motion/react";
 import type { Metadata } from "next";
 import type { PublicListing } from "../../lib/api";
 import { ListingGrid } from "../../components/listing-grid";
+import { FloatingHeroArt } from "../../components/floating-hero-art";
 import { Icon } from "../../components/ui/icon";
 import {
   faArrowLeft,
@@ -128,26 +127,7 @@ export default async function HomePage({
               <span>{messages.home.experience}</span>
             </div>
           </div>
-          <motion.div
-            className="hero-art"
-            aria-hidden="true"
-            animate={{ y: [0, -5, 0] }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <Image
-              src="/al-ahmadi-logo.jpg"
-              alt=""
-              fill
-              priority
-              loading="eager"
-              sizes="(max-width: 700px) 100vw, 45vw"
-              className="hero-visual-logo"
-            />
-            <div className="hero-art-label">
-              <span className="label-dot" />
-              <span>{messages.home.heroJourney}</span>
-            </div>
-          </motion.div>
+          <FloatingHeroArt label={messages.home.heroJourney} />
         </div>
       </section>
 
