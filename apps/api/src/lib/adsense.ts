@@ -25,6 +25,7 @@ function getOAuth2Client() {
 }
 
 export function getAuthUrl(
+  state: string,
   scopes: string[] = ["https://www.googleapis.com/auth/adsense.readonly"],
 ) {
   const oauth2Client = getOAuth2Client();
@@ -32,6 +33,7 @@ export function getAuthUrl(
     access_type: "offline",
     scope: scopes,
     prompt: "consent",
+    state,
   });
 }
 

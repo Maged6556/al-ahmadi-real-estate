@@ -141,6 +141,7 @@ export function createApp(
           .filter(Boolean);
         const isLocalhost =
           origin &&
+          env.NODE_ENV !== "production" &&
           /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/.test(
             origin,
           );
@@ -166,12 +167,13 @@ export function createApp(
     .split(",")
     .map((o) => o.trim())
     .filter(Boolean);
+  const isLocalDevelopmentOrigin = (origin: string) =>
+    env.NODE_ENV !== "production" &&
+    /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/.test(origin);
   const isAllowedOrigin = (origin: string | undefined) => {
     if (!origin) return false;
     if (corsOrigins.includes(origin)) return true;
-    return /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/.test(
-      origin,
-    );
+    return isLocalDevelopmentOrigin(origin);
   };
   app.use(
     "/api",
@@ -273,7 +275,7 @@ export function createApp(
     ),
   );
 
-  app.use("/api/adsense", createAdsenseRouter());
+  app.use("/api/adsense", createAdsenseRouter(authService, isAllowedOrigin));
 
   app.use("/api", (_request, _response, next) => {
     next(
