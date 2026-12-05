@@ -6,6 +6,7 @@ import {
 } from "next/font/google";
 import { SiteFooter } from "../../components/site-footer";
 import { SiteHeader } from "../../components/site-header";
+import { SitePageMotion } from "../../components/site-page-motion";
 import { CookieConsent } from "../../components/cookie-consent";
 import { AdSenseAuto } from "../../components/adsense";
 import { requireLocale } from "../../lib/route-locale";
@@ -141,7 +142,7 @@ export default async function LocaleLayout({
           {locale === "ar" ? "انتقل إلى المحتوى" : "Skip to content"}
         </a>
         <SiteHeader locale={locale} account={account} />
-        {children}
+        <SitePageMotion>{children}</SitePageMotion>
         <div
           className="container"
           style={{ marginTop: "32px", marginBottom: "32px" }}

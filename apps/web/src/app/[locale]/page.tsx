@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { motion } from "motion/react";
 import type { Metadata } from "next";
 import type { PublicListing } from "../../lib/api";
 import { ListingGrid } from "../../components/listing-grid";
@@ -127,7 +128,12 @@ export default async function HomePage({
               <span>{messages.home.experience}</span>
             </div>
           </div>
-          <div className="hero-art" aria-hidden="true">
+          <motion.div
+            className="hero-art"
+            aria-hidden="true"
+            animate={{ y: [0, -5, 0] }}
+            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+          >
             <Image
               src="/al-ahmadi-logo.jpg"
               alt=""
@@ -141,7 +147,7 @@ export default async function HomePage({
               <span className="label-dot" />
               <span>{messages.home.heroJourney}</span>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
