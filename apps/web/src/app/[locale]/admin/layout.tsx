@@ -14,9 +14,23 @@ export default async function AdminLayout({
   const locale = requireLocale(localeParam);
   const account = await getServerAuth();
 
-  if (!account || (account.role !== "ADMIN" && account.role !== "EDITOR")) {
+  if (!account) {
+    redirect(`/${locale}/login?next=/${locale}/admin`);
+  }
+  if (account.role !== "ADMIN" && account.role !== "EDITOR") {
     redirect(`/${locale}/login?next=/${locale}/admin`);
   }
 
-  return <AdminGate locale={locale}>{children}</AdminGate>;
+  const adminUser = {
+    id: account.id,
+    email: account.email,
+    name: account.name,
+    role: account.role as "ADMIN" | "EDITOR",
+  };
+
+  return (
+    <AdminGate locale={locale} user={adminUser}>
+      {children}
+    </AdminGate>
+  );
 }

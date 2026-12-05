@@ -2,14 +2,18 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { createContext, useContext } from "react";
 import type { Locale } from "@al-ahmadi/shared";
-import { AdminApiError, adminRequest, type AdminUser } from "../lib/admin-api";
+import { adminRequest, type AdminUser } from "../lib/admin-api";
 import { getMessages, localizedPath } from "../lib/i18n";
 import { ThemeToggle } from "./theme-toggle";
 
-const AdminUserContext = createContext<AdminUser | null>(null);
+type AdminIdentity = Pick<AdminUser, "id" | "email" | "name"> & {
+  role: "ADMIN" | "EDITOR";
+};
+
+const AdminUserContext = createContext<AdminIdentity | null>(null);
 
 export function useAdminUser() {
   return useContext(AdminUserContext);
@@ -17,50 +21,17 @@ export function useAdminUser() {
 
 export function AdminGate({
   locale,
+  user,
   children,
 }: {
   locale: Locale;
+  user: AdminIdentity;
   children: React.ReactNode;
 }) {
   const messages = getMessages(locale);
   const pathname = usePathname();
   const router = useRouter();
-  const [user, setUser] = useState<AdminUser | null>(null);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    adminRequest<{ data: { user: AdminUser } }>("/api/auth/me")
-      .then(({ data }) => {
-        if (active) setUser(data.user);
-      })
-      .catch((cause: unknown) => {
-        if (!active) return;
-        if (cause instanceof AdminApiError && cause.status === 401) {
-          const next = encodeURIComponent(pathname || `/${locale}/admin`);
-          router.replace(`/${locale}/login?next=${next}`);
-          return;
-        }
-        setError(true);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [locale, pathname, router]);
-
-  if (loading || (!user && !error)) {
-    return (
-      <main className="admin-loading" aria-live="polite">
-        <span className="admin-spinner" aria-hidden="true" />
-        {messages.admin.loading}
-      </main>
-    );
-  }
 
   if (error) {
     return (
@@ -73,17 +44,6 @@ export function AdminGate({
         >
           {messages.common.tryAgain}
         </button>
-      </main>
-    );
-  }
-
-  if (!user || (user.role !== "ADMIN" && user.role !== "EDITOR")) {
-    return (
-      <main className="admin-loading" role="alert">
-        <p>{messages.admin.forbidden}</p>
-        <Link className="button button-outline" href={`/${locale}`}>
-          {messages.nav.home}
-        </Link>
       </main>
     );
   }

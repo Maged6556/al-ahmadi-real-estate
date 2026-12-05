@@ -1,13 +1,16 @@
 import { cookies } from "next/headers";
+import { cache } from "react";
 
 type AuthUser = {
   id: string;
   email: string;
   name: string | null;
-  role: string;
+  role: "ADMIN" | "EDITOR" | "USER";
+  preferredLocale: string;
+  emailVerifiedAt: string | null;
 };
 
-export async function getServerAuth(): Promise<AuthUser | null> {
+export const getServerAuth = cache(async (): Promise<AuthUser | null> => {
   try {
     const cookieStore = await cookies();
     const apiBase =
@@ -30,4 +33,4 @@ export async function getServerAuth(): Promise<AuthUser | null> {
   } catch {
     return null;
   }
-}
+});
