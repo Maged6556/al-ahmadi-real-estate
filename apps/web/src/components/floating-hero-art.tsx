@@ -1,16 +1,8 @@
-"use client";
-
 import Image from "next/image";
-import { motion } from "motion/react";
 
 export function FloatingHeroArt({ label }: { label: string }) {
   return (
-    <motion.div
-      className="hero-art"
-      aria-hidden="true"
-      animate={{ y: [0, -5, 0] }}
-      transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-    >
+    <div className="hero-art" aria-hidden="true">
       <Image
         src="/al-ahmadi-logo.jpg"
         alt=""
@@ -24,6 +16,6 @@ export function FloatingHeroArt({ label }: { label: string }) {
         <span className="label-dot" />
         <span>{label}</span>
       </div>
-    </motion.div>
+    </div>
   );
 }

@@ -514,12 +514,17 @@ p {
 .hero-art {
   position: relative;
   min-height: 430px;
+  animation: hero-float 6s ease-in-out infinite;
   overflow: hidden;
   border: 1px solid rgb(200 150 80 / 44%);
   border-radius: 8px;
   background: #0d1527;
   box-shadow: 0 28px 70px rgb(11 21 38 / 22%);
   isolation: isolate;
+}
+
+.page-transition {
+  animation: page-enter 320ms ease-out both;
 }
 
 .hero-art::before {
@@ -2948,6 +2953,27 @@ p {
 @keyframes admin-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0.98;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

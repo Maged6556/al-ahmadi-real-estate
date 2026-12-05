@@ -84,8 +84,8 @@ export default async function HomePage({
   let listingsAvailable = true;
 
   try {
-    const response = await getListings({ page: 1, limit: 6 });
-    featuredListings = response.data.slice(0, 3);
+    const response = await getListings({ page: 1, limit: 3 });
+    featuredListings = response.data;
   } catch {
     listingsAvailable = false;
   }

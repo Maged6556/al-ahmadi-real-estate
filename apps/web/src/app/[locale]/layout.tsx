@@ -4,9 +4,9 @@ import {
   IBM_Plex_Sans_Arabic,
   Plus_Jakarta_Sans,
 } from "next/font/google";
+import Script from "next/script";
 import { SiteFooter } from "../../components/site-footer";
 import { SiteHeader } from "../../components/site-header";
-import { SitePageMotion } from "../../components/site-page-motion";
 import { CookieConsent } from "../../components/cookie-consent";
 import { AdSenseAuto } from "../../components/adsense";
 import { requireLocale } from "../../lib/route-locale";
@@ -123,10 +123,12 @@ export default async function LocaleLayout({
             __html: `(function(){try{var t=localStorage.getItem('theme');var m=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(!t&&m)){document.documentElement.setAttribute('data-theme','dark');}else{document.documentElement.setAttribute('data-theme','light');}}catch(e){}})();`,
           }}
         />
-        <script
-          async
+        <Script
+          id="adsense"
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5334818925117168"
           crossOrigin="anonymous"
+          nonce={nonce}
+          strategy="lazyOnload"
         />
         <link rel="preconnect" href="https://res.cloudinary.com" />
         <script
@@ -142,7 +144,7 @@ export default async function LocaleLayout({
           {locale === "ar" ? "انتقل إلى المحتوى" : "Skip to content"}
         </a>
         <SiteHeader locale={locale} account={account} />
-        <SitePageMotion>{children}</SitePageMotion>
+        {children}
         <div
           className="container"
           style={{ marginTop: "32px", marginBottom: "32px" }}
