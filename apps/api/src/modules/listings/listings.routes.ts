@@ -135,7 +135,7 @@ export function createListingsRouter(
         actorIdFrom(request),
         requestIp(request),
       );
-      await revalidateWebsite(
+      void revalidateWebsite(
         env.WEB_REVALIDATION_URL,
         env.WEB_REVALIDATION_SECRET,
         listing.slug,
@@ -174,13 +174,13 @@ export function createListingsRouter(
           "The requested resource was not found.",
         );
       }
-      await revalidateWebsite(
+      void revalidateWebsite(
         env.WEB_REVALIDATION_URL,
         env.WEB_REVALIDATION_SECRET,
         previous.slug,
       );
       if (previous.slug !== listing.slug) {
-        await revalidateWebsite(
+        void revalidateWebsite(
           env.WEB_REVALIDATION_URL,
           env.WEB_REVALIDATION_SECRET,
           listing.slug,
@@ -210,7 +210,7 @@ export function createListingsRouter(
           "The requested resource was not found.",
         );
       }
-      await revalidateWebsite(
+      void revalidateWebsite(
         env.WEB_REVALIDATION_URL,
         env.WEB_REVALIDATION_SECRET,
         listing.slug,
@@ -239,7 +239,7 @@ export function createListingsRouter(
           "The requested resource was not found.",
         );
       }
-      await revalidateWebsite(
+      void revalidateWebsite(
         env.WEB_REVALIDATION_URL,
         env.WEB_REVALIDATION_SECRET,
         listing.slug,

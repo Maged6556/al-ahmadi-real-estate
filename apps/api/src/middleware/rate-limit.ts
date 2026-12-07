@@ -70,8 +70,8 @@ function createLimiter(
 export function createApiRateLimiters(redis: Redis): ApiRateLimiters {
   return {
     global: createLimiter(redis, "global", 15 * 60 * 1000, 300),
-    auth: createLimiter(redis, "auth", 15 * 60 * 1000, 30),
-    login: createLimiter(redis, "login", 15 * 60 * 1000, 10),
+    auth: createLimiter(redis, "auth", 15 * 60 * 1000, 100),
+    login: createLimiter(redis, "login", 15 * 60 * 1000, 50),
     register: createLimiter(redis, "register", 60 * 60 * 1000, 5),
   };
 }

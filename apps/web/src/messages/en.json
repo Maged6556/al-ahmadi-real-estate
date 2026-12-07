@@ -156,6 +156,7 @@
     "success": "Success. You can continue browsing.",
     "registrationSuccess": "Account created. Check your email to verify your address.",
     "error": "We could not complete your request. Check your details and try again.",
+    "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
     "fieldRequired": "This field is required.",
     "emailInvalid": "Please enter a valid email address.",
     "passwordTooShort": "Password must be at least 10 characters.",

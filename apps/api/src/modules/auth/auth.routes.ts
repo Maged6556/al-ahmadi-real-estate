@@ -80,7 +80,6 @@ export function createAuthRouter(
   const csrf = requireCsrfHeaders(config.allowedOrigin);
   const authenticate = requireAuth(authService);
 
-  router.use(limiters.auth);
   router.use((_request, response, next) => {
     response.setHeader("Cache-Control", "no-store");
     next();
@@ -89,6 +88,7 @@ export function createAuthRouter(
   router.post(
     "/register",
     csrf,
+    limiters.auth,
     limiters.register,
     async (request, response) => {
       const input = registerSchema.parse(request.body);
@@ -119,15 +119,21 @@ export function createAuthRouter(
     },
   );
 
-  router.post("/login", csrf, limiters.login, async (request, response) => {
-    const input = loginSchema.parse(request.body);
-    const session = await authService.login(input, metadataFrom(request));
-    setSessionCookies(response, session, config.cookieSecure);
-    response.status(200).json({
-      data: { user: session.user },
-      meta: { accessTokenExpiresIn: session.accessTokenExpiresIn },
-    });
-  });
+  router.post(
+    "/login",
+    csrf,
+    limiters.auth,
+    limiters.login,
+    async (request, response) => {
+      const input = loginSchema.parse(request.body);
+      const session = await authService.login(input, metadataFrom(request));
+      setSessionCookies(response, session, config.cookieSecure);
+      response.status(200).json({
+        data: { user: session.user },
+        meta: { accessTokenExpiresIn: session.accessTokenExpiresIn },
+      });
+    },
+  );
 
   router.post("/refresh", csrf, async (request, response, next) => {
     try {
@@ -162,56 +168,74 @@ export function createAuthRouter(
     response.status(200).json({ data: { user: request.authUser } });
   });
 
-  router.post("/verify-email", csrf, async (request, response) => {
-    if (!lifecycle) {
-      throw new AppError(
-        503,
-        "EMAIL_UNAVAILABLE",
-        "Email services are not configured.",
-      );
-    }
-    const { token } = verifyEmailSchema.parse(request.body);
-    await lifecycle.confirmEmailLink(token);
-    response.status(200).json({ data: { message: "Email address verified." } });
-  });
+  router.post(
+    "/verify-email",
+    csrf,
+    limiters.auth,
+    async (request, response) => {
+      if (!lifecycle) {
+        throw new AppError(
+          503,
+          "EMAIL_UNAVAILABLE",
+          "Email services are not configured.",
+        );
+      }
+      const { token } = verifyEmailSchema.parse(request.body);
+      await lifecycle.confirmEmailLink(token);
+      response
+        .status(200)
+        .json({ data: { message: "Email address verified." } });
+    },
+  );
 
-  router.post("/forgot-password", csrf, async (request, response) => {
-    if (!lifecycle) {
-      throw new AppError(
-        503,
-        "EMAIL_UNAVAILABLE",
-        "Email services are not configured.",
-      );
-    }
-    const { email } = resetRequestSchema.parse(request.body);
-    void lifecycle.requestPasswordReset(email).catch((error: unknown) => {
-      console.error(
-        JSON.stringify({
-          level: "error",
-          event: "password_reset_request_failed",
-          errorName: error instanceof Error ? error.name : "UnknownError",
-        }),
-      );
-    });
-    response.status(200).json({ data: resetRequestResponse });
-  });
+  router.post(
+    "/forgot-password",
+    csrf,
+    limiters.auth,
+    async (request, response) => {
+      if (!lifecycle) {
+        throw new AppError(
+          503,
+          "EMAIL_UNAVAILABLE",
+          "Email services are not configured.",
+        );
+      }
+      const { email } = resetRequestSchema.parse(request.body);
+      void lifecycle.requestPasswordReset(email).catch((error: unknown) => {
+        console.error(
+          JSON.stringify({
+            level: "error",
+            event: "password_reset_request_failed",
+            errorName: error instanceof Error ? error.name : "UnknownError",
+          }),
+        );
+      });
+      response.status(200).json({ data: resetRequestResponse });
+    },
+  );
 
-  router.post("/reset-password", csrf, async (request, response) => {
-    if (!lifecycle) {
-      throw new AppError(
-        503,
-        "EMAIL_UNAVAILABLE",
-        "Email services are not configured.",
-      );
-    }
-    const { token, password } = resetPasswordSchema.parse(request.body);
-    await lifecycle.resetPassword(token, password);
-    response.status(200).json({ data: { message: "Password updated." } });
-  });
+  router.post(
+    "/reset-password",
+    csrf,
+    limiters.auth,
+    async (request, response) => {
+      if (!lifecycle) {
+        throw new AppError(
+          503,
+          "EMAIL_UNAVAILABLE",
+          "Email services are not configured.",
+        );
+      }
+      const { token, password } = resetPasswordSchema.parse(request.body);
+      await lifecycle.resetPassword(token, password);
+      response.status(200).json({ data: { message: "Password updated." } });
+    },
+  );
 
   router.post(
     "/resend-verification",
     csrf,
+    limiters.auth,
     authenticate,
     async (request, response) => {
       if (!lifecycle || !request.authUser) {

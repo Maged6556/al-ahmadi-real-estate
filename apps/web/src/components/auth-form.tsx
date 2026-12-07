@@ -169,6 +169,12 @@ export function AuthForm({
         return;
       }
 
+      if (response.status === 429) {
+        setFieldErrors({ form: "rateLimited" });
+        setPending(false);
+        return;
+      }
+
       if (!response.ok) {
         setFieldErrors({ form: "serverError" });
         setPending(false);
@@ -225,7 +231,7 @@ export function AuthForm({
       )}
       {formError && (
         <p className="form-feedback form-error" role="alert">
-          {formMessage(formError)}
+          {formMessage(formError, messages.auth)}
         </p>
       )}
       {mode === "register" && (
@@ -346,7 +352,10 @@ export function AuthForm({
   );
 }
 
-function formMessage(key: string): string | undefined {
+function formMessage(
+  key: string,
+  authMessages: ReturnType<typeof getMessages>["auth"],
+): string | undefined {
   switch (key) {
     case "emailExists":
       return "This email is already registered. Try logging in instead.";
@@ -355,7 +364,9 @@ function formMessage(key: string): string | undefined {
     case "networkError":
       return "Unable to connect. Please check your internet and try again.";
     case "serverError":
-      return "We could not complete your request. Please try again later.";
+      return authMessages.error;
+    case "rateLimited":
+      return authMessages.rateLimited;
     default:
       return undefined;
   }
