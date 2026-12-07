@@ -77,8 +77,6 @@ export class AdminApiError extends Error {
   }
 }
 
-const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000";
-
 export async function adminRequest<T>(
   path: string,
   init: RequestInit = {},
@@ -92,9 +90,8 @@ export async function adminRequest<T>(
     headers.set("x-requested-with", "XMLHttpRequest");
   }
 
-  const url = `${apiBase.replace(/\/+$/, "")}${path}`;
   const sendRequest = () =>
-    fetch(url, {
+    fetch(path, {
       ...init,
       headers,
       credentials: "include",
@@ -104,7 +101,7 @@ export async function adminRequest<T>(
   let response = await sendRequest();
   if (response.status === 401 && path !== "/api/auth/refresh") {
     const refreshed = await fetch(
-      `${apiBase.replace(/\/+$/, "")}/api/auth/refresh`,
+      "/api/auth/refresh",
       {
         method: "POST",
         headers: {
@@ -136,5 +133,5 @@ export async function adminRequest<T>(
 }
 
 export function adminApiUrl(path: string) {
-  return `${apiBase.replace(/\/+$/, "")}${path}`;
+  return new URL(path, window.location.origin).toString();
 }
