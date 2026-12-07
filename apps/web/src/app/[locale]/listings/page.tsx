@@ -130,7 +130,7 @@ export default async function ListingsPage({
 
   return (
     <main id="main-content" className="page-main">
-      <section className="page-intro container">
+      <section className="page-intro container" data-gsap-reveal>
         <p className="eyebrow">{messages.listings.eyebrow}</p>
         <h1>{messages.listings.title}</h1>
         <p>{messages.listings.description}</p>

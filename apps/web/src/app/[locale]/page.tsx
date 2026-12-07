@@ -94,7 +94,7 @@ export default async function HomePage({
     <main id="main-content">
       <section className="hero-section">
         <div className="container hero-layout">
-          <div className="hero-copy">
+          <div className="hero-copy" data-gsap-reveal>
             <p className="eyebrow">{messages.home.eyebrow}</p>
             <h1>{messages.home.title}</h1>
             <p className="hero-description">{messages.home.description}</p>
@@ -136,15 +136,15 @@ export default async function HomePage({
           <div className="trust-icon" aria-hidden="true">
             <Icon icon={faStar} size="1x" />
           </div>
-          <div>
+          <div data-gsap-reveal>
             <p className="eyebrow">{messages.home.experience}</p>
             <p>{messages.home.experienceText}</p>
           </div>
-          <div className="trust-stat">
+          <div className="trust-stat" data-gsap-reveal>
             <strong>06</strong>
             <span>{messages.home.yearsExperience}</span>
           </div>
-          <div className="trust-stat">
+          <div className="trust-stat" data-gsap-reveal>
             <strong>01</strong>
             <span>{messages.home.dedicatedTeam}</span>
           </div>
@@ -153,7 +153,7 @@ export default async function HomePage({
 
       <section className="section-block">
         <div className="container">
-          <div className="section-heading">
+          <div className="section-heading" data-gsap-reveal>
             <div>
               <p className="eyebrow">{messages.home.categories}</p>
               <h2>{messages.home.categoriesText}</h2>
@@ -173,6 +173,7 @@ export default async function HomePage({
                 key={type}
                 href={`/${locale}/listings?type=${type}`}
                 className="category-card"
+                data-gsap-reveal
               >
                 <span className="category-icon" aria-hidden="true">
                   {icon}
@@ -192,7 +193,7 @@ export default async function HomePage({
 
       <section className="section-block featured-section">
         <div className="container">
-          <div className="section-heading">
+          <div className="section-heading" data-gsap-reveal>
             <div>
               <p className="eyebrow">{messages.home.featured}</p>
               <h2>{messages.home.featuredText}</h2>

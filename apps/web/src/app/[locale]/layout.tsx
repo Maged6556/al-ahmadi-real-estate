@@ -8,6 +8,7 @@ import Script from "next/script";
 import { SiteFooter } from "../../components/site-footer";
 import { SiteHeader } from "../../components/site-header";
 import { CookieConsent } from "../../components/cookie-consent";
+import { SiteGsap } from "../../components/site-gsap";
 import { AdSenseAuto } from "../../components/adsense";
 import { requireLocale } from "../../lib/route-locale";
 import { getCspNonce } from "../../lib/csp";
@@ -153,6 +154,7 @@ export default async function LocaleLayout({
         </div>
         <SiteFooter locale={locale} />
         <CookieConsent locale={locale} />
+        <SiteGsap />
       </body>
     </html>
   );

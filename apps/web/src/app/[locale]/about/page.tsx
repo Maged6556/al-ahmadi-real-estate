@@ -44,7 +44,7 @@ export default async function AboutPage({
     <main id="main-content" className="page-main">
       <section className="about-hero">
         <div className="container about-layout">
-          <div className="about-copy">
+          <div className="about-copy" data-gsap-reveal>
             <p className="eyebrow">{messages.about.eyebrow}</p>
             <h1>{messages.about.title}</h1>
             <p>{messages.about.body}</p>
@@ -60,7 +60,7 @@ export default async function AboutPage({
               />
             </Link>
           </div>
-          <div className="about-visual" aria-hidden="true">
+          <div className="about-visual" data-gsap-reveal aria-hidden="true">
             <div className="about-visual-circle">
               <span>{messages.about.experienceYears}</span>
               <small>{messages.about.experienceBadge}</small>
@@ -77,7 +77,7 @@ export default async function AboutPage({
       <section className="section-block">
         <div className="container about-values">
           {messages.about.values.map((val) => (
-            <article key={val.number}>
+            <article key={val.number} data-gsap-reveal>
               <span className="value-number">{val.number}</span>
               <h2>{val.title}</h2>
               <p>{val.description}</p>

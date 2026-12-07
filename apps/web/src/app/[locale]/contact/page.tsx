@@ -48,7 +48,7 @@ export default async function ContactPage({
   return (
     <main id="main-content" className="page-main contact-page">
       <section className="container contact-layout">
-        <div className="contact-intro">
+        <div className="contact-intro" data-gsap-reveal>
           <p className="eyebrow">{messages.contact.eyebrow}</p>
           <h1>{messages.contact.title}</h1>
           <p>{messages.contact.body}</p>
@@ -64,6 +64,7 @@ export default async function ContactPage({
             target="_blank"
             rel="noopener noreferrer"
             className="contact-option contact-option-primary"
+            data-gsap-reveal
           >
             <span className="contact-option-icon" aria-hidden="true">
               <Icon icon={faWhatsapp} size="1x" />
@@ -76,7 +77,7 @@ export default async function ContactPage({
               <Icon icon={faArrowUpRightFromSquare} size="xs" />
             </span>
           </a>
-          <a href={`tel:${phone}`} className="contact-option">
+          <a href={`tel:${phone}`} className="contact-option" data-gsap-reveal>
             <span className="contact-option-icon" aria-hidden="true">
               <Icon icon={faPhone} size="1x" />
             </span>
@@ -93,6 +94,7 @@ export default async function ContactPage({
             target="_blank"
             rel="noopener noreferrer"
             className="contact-option contact-option-primary"
+            data-gsap-reveal
           >
             <span className="contact-option-icon" aria-hidden="true">
               <Icon icon={faFacebookF} size="1x" />

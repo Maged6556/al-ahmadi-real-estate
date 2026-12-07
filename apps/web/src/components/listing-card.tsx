@@ -31,6 +31,7 @@ export function ListingCard({
   return (
     <article
       className={`listing-card ${listing.status !== "available" ? "listing-card-inactive" : ""}`}
+      data-gsap-reveal
     >
       <Link
         href={`/${locale}/listings/${encodeURIComponent(listing.slug)}`}

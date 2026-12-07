@@ -2,7 +2,7 @@ import Image from "next/image";
 
 export function FloatingHeroArt({ label }: { label: string }) {
   return (
-    <div className="hero-art" aria-hidden="true">
+    <div className="hero-art" data-gsap-reveal aria-hidden="true">
       <Image
         src="/al-ahmadi-logo.jpg"
         alt=""
