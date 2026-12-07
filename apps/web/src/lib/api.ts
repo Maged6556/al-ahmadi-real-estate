@@ -47,6 +47,9 @@ export type ListingFilters = {
   district?: string;
   status?: ListingStatus;
   q?: string;
+  minArea?: number;
+  maxArea?: number;
+  minBedrooms?: number;
   page: number;
   limit: number;
 };
@@ -119,9 +122,12 @@ export async function getListings(
     "district",
     "status",
     "q",
+    "minArea",
+    "maxArea",
+    "minBedrooms",
   ] as const) {
     const value = filters[key];
-    if (value) query.set(key, value);
+    if (value !== undefined && value !== "") query.set(key, String(value));
   }
   query.set("page", String(filters.page));
   query.set("limit", String(filters.limit));

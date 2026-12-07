@@ -28,13 +28,23 @@ export default async function sitemap() {
   }
 
   try {
-    const response = await getListings({
+    const firstPage = await getListings({
       page: 1,
-      limit: 1000,
+      limit: 24,
       status: "available",
     });
+    const listings = [...firstPage.data];
 
-    for (const listing of response.data) {
+    for (let page = 2; page <= firstPage.meta.totalPages; page += 1) {
+      const response = await getListings({
+        page,
+        limit: 24,
+        status: "available",
+      });
+      listings.push(...response.data);
+    }
+
+    for (const listing of listings) {
       for (const locale of LOCALES) {
         entries.push({
           url: `${BASE_URL}/${locale}/listings/${listing.slug}`,

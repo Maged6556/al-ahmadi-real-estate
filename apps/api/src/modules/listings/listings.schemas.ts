@@ -108,10 +108,18 @@ export const publicListingQuerySchema = z
     district: districtSchema,
     status: listingStatusSchema.optional(),
     q: searchSchema,
+    minArea: z.coerce.number().min(0).max(1_000_000).optional(),
+    maxArea: z.coerce.number().min(0).max(1_000_000).optional(),
+    minBedrooms: z.coerce.number().int().min(0).max(100).optional(),
     page: pageSchema,
     limit: limitSchema,
   })
-  .strict();
+  .strict()
+  .refine(
+    ({ minArea, maxArea }) =>
+      minArea === undefined || maxArea === undefined || minArea <= maxArea,
+    { message: "Minimum area must not exceed maximum area." },
+  );
 
 export const adminListingQuerySchema = z
   .object({

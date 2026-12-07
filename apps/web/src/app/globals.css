@@ -1012,6 +1012,7 @@ p {
 
 .search-input-wrap input,
 .filter-fields select,
+.filter-fields input,
 .auth-form input {
   width: 100%;
   min-height: 44px;
@@ -1034,6 +1035,10 @@ p {
 }
 
 .filter-fields select {
+  padding: 0 11px;
+}
+
+.filter-fields input {
   padding: 0 11px;
 }
 

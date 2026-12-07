@@ -33,6 +33,14 @@ export function ListingFilters({ locale, options, filters, facets }: Props) {
   }, [filters]);
 
   function navigate(next: FilterValues) {
+    if (
+      next.minArea !== undefined &&
+      next.maxArea !== undefined &&
+      next.minArea > next.maxArea
+    ) {
+      return;
+    }
+
     const query = new URLSearchParams();
     for (const key of [
       "type",
@@ -41,9 +49,12 @@ export function ListingFilters({ locale, options, filters, facets }: Props) {
       "district",
       "status",
       "q",
+      "minArea",
+      "maxArea",
+      "minBedrooms",
     ] as const) {
       const value = next[key];
-      if (value) query.set(key, value);
+      if (value !== undefined && value !== "") query.set(key, String(value));
     }
     if (next.page > 1) query.set("page", String(next.page));
     const suffix = query.toString();
@@ -60,7 +71,14 @@ export function ListingFilters({ locale, options, filters, facets }: Props) {
   ) {
     const next = { ...values, [key]: value, page: 1 };
     setValues(next);
-    if (key !== "q") navigate(next);
+    if (
+      key !== "q" &&
+      key !== "minArea" &&
+      key !== "maxArea" &&
+      key !== "minBedrooms"
+    ) {
+      navigate(next);
+    }
   }
 
   useEffect(() => {
@@ -68,6 +86,31 @@ export function ListingFilters({ locale, options, filters, facets }: Props) {
     const timeout = window.setTimeout(() => navigate(values), 300);
     return () => window.clearTimeout(timeout);
   }, [values.q, filters.q]);
+
+  useEffect(() => {
+    if (
+      values.minArea === filters.minArea &&
+      values.maxArea === filters.maxArea &&
+      values.minBedrooms === filters.minBedrooms
+    ) {
+      return;
+    }
+    const timeout = window.setTimeout(() => navigate(values), 300);
+    return () => window.clearTimeout(timeout);
+  }, [
+    values.minArea,
+    values.maxArea,
+    values.minBedrooms,
+    values.type,
+    values.offer,
+    values.city,
+    values.district,
+    values.status,
+    values.q,
+    filters.minArea,
+    filters.maxArea,
+    filters.minBedrooms,
+  ]);
 
   const cityDistricts = options.districts.filter(
     ({ city }) => !values.city || city === values.city,
@@ -78,7 +121,10 @@ export function ListingFilters({ locale, options, filters, facets }: Props) {
     values.city ||
     values.district ||
     values.status ||
-    values.q,
+    values.q ||
+    values.minArea !== undefined ||
+    values.maxArea !== undefined ||
+    values.minBedrooms !== undefined,
   );
 
   return (
@@ -218,9 +264,62 @@ export function ListingFilters({ locale, options, filters, facets }: Props) {
             ))}
           </select>
         </label>
+        <label>
+          <span>{messages.listings.minArea}</span>
+          <input
+            type="number"
+            min="0"
+            max="1000000"
+            inputMode="numeric"
+            value={values.minArea ?? ""}
+            onChange={(event) =>
+              update("minArea", toOptionalNumber(event.target.value))
+            }
+          />
+        </label>
+        <label>
+          <span>{messages.listings.maxArea}</span>
+          <input
+            type="number"
+            min="0"
+            max="1000000"
+            inputMode="numeric"
+            value={values.maxArea ?? ""}
+            onChange={(event) =>
+              update("maxArea", toOptionalNumber(event.target.value))
+            }
+          />
+        </label>
+        <label>
+          <span>{messages.listings.minBedrooms}</span>
+          <input
+            type="number"
+            min="0"
+            max="100"
+            step="1"
+            inputMode="numeric"
+            value={values.minBedrooms ?? ""}
+            onChange={(event) =>
+              update("minBedrooms", toOptionalInteger(event.target.value))
+            }
+          />
+        </label>
       </div>
     </section>
   );
+}
+
+function toOptionalNumber(value: string) {
+  if (value === "") return undefined;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined;
+}
+
+function toOptionalInteger(value: string) {
+  const parsed = toOptionalNumber(value);
+  return parsed === undefined || (parsed <= 100 && Number.isInteger(parsed))
+    ? parsed
+    : undefined;
 }
 
 function facetCount(facets: { value: string; count: number }[], value: string) {

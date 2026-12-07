@@ -37,6 +37,22 @@ function parsePage(value: string | string[] | undefined) {
     : 1;
 }
 
+function parseOptionalNumber(
+  value: string | string[] | undefined,
+  maximum = 1_000_000,
+  integer = false,
+) {
+  const firstValue = first(value);
+  if (firstValue === undefined || firstValue.trim() === "") return undefined;
+  const parsed = Number(firstValue);
+  return Number.isFinite(parsed) &&
+    parsed >= 0 &&
+    parsed <= maximum &&
+    (!integer || Number.isInteger(parsed))
+    ? parsed
+    : undefined;
+}
+
 function parseFilters(
   query: Record<string, string | string[] | undefined>,
 ): FilterValues {
@@ -50,6 +66,9 @@ function parseFilters(
     city: first(query.city),
     district: first(query.district),
     q: first(query.q),
+    minArea: parseOptionalNumber(query.minArea),
+    maxArea: parseOptionalNumber(query.maxArea),
+    minBedrooms: parseOptionalNumber(query.minBedrooms, 100, true),
     page: parsePage(query.page),
     limit: 24,
   };
@@ -64,9 +83,12 @@ function pageHref(locale: "ar" | "en", filters: FilterValues, page: number) {
     "district",
     "status",
     "q",
+    "minArea",
+    "maxArea",
+    "minBedrooms",
   ] as const) {
     const value = filters[key];
-    if (value) query.set(key, value);
+    if (value !== undefined && value !== "") query.set(key, String(value));
   }
   if (page > 1) query.set("page", String(page));
   const suffix = query.toString();

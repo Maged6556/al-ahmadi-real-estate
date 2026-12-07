@@ -63,10 +63,22 @@ export function publicListingWhere(
   if (filters.status) where.status = statusToDb[filters.status];
   if (filters.city) where.city = filters.city;
   if (filters.district) where.district = filters.district;
+  if (filters.minArea !== undefined || filters.maxArea !== undefined) {
+    where.areaSqm = {
+      ...(filters.minArea !== undefined ? { gte: filters.minArea } : {}),
+      ...(filters.maxArea !== undefined ? { lte: filters.maxArea } : {}),
+    };
+  }
+  if (filters.minBedrooms !== undefined) {
+    where.bedrooms = { gte: filters.minBedrooms };
+  }
   if (filters.q) {
     where.OR = [
+      { code: { contains: filters.q, mode: "insensitive" } },
       { titleAr: { contains: filters.q, mode: "insensitive" } },
       { titleEn: { contains: filters.q, mode: "insensitive" } },
+      { descriptionAr: { contains: filters.q, mode: "insensitive" } },
+      { descriptionEn: { contains: filters.q, mode: "insensitive" } },
       { city: { contains: filters.q, mode: "insensitive" } },
       { district: { contains: filters.q, mode: "insensitive" } },
     ];

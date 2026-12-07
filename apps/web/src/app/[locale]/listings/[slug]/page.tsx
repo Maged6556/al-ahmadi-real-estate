@@ -25,6 +25,7 @@ import {
   listingSpecs,
 } from "../../../../lib/api";
 import { getMessages } from "../../../../lib/i18n";
+import { getCspNonce } from "../../../../lib/csp";
 import { buildListingWhatsAppUrl } from "../../../../lib/whatsapp";
 import { requireLocale } from "../../../../lib/route-locale";
 
@@ -184,6 +185,7 @@ export default async function ListingDetailPage({ params }: Props) {
   const messages = getMessages(locale);
   const listing = await getListing(slug);
   if (!listing) notFound();
+  const cspNonce = await getCspNonce();
 
   const text = localizedListingText(listing, locale);
   const specs = listingSpecs(listing, locale);
@@ -198,10 +200,46 @@ export default async function ListingDetailPage({ params }: Props) {
   const statusLabel = messages.listings[listing.status];
   const offerLabel = messages.listings[listing.offer];
   const typeLabel = messages.listings[listing.type];
+  const structuredListing = {
+    "@context": "https://schema.org",
+    "@type": "RealEstateListing",
+    name: text.title,
+    description: text.description,
+    url: listingUrl,
+    datePosted: listing.publishedAt ?? undefined,
+    image: images.map((image) => image.url),
+    about: {
+      "@type": "Place",
+      name: text.title,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: listing.city,
+        addressRegion: listing.district ?? undefined,
+        addressCountry: "EG",
+      },
+      additionalProperty: [
+        { "@type": "PropertyValue", name: "propertyType", value: typeLabel },
+        { "@type": "PropertyValue", name: "offerType", value: offerLabel },
+        ...(listing.areaSqm !== null
+          ? [{ "@type": "PropertyValue", name: "areaSqm", value: listing.areaSqm }]
+          : []),
+        ...(listing.bedrooms !== null
+          ? [{ "@type": "PropertyValue", name: "bedrooms", value: listing.bedrooms }]
+          : []),
+      ],
+    },
+  };
 
   return (
     <main id="main-content" className="page-main detail-page">
       <div className="container">
+        <script
+          type="application/ld+json"
+          nonce={cspNonce}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredListing).replace(/</g, "\\u003c"),
+          }}
+        />
         <Link href={`/${locale}/listings`} className="back-link">
           <Icon
             icon={locale === "ar" ? faArrowRight : faArrowLeft}
