@@ -280,7 +280,8 @@ select:focus-visible {
 
 .locale-switch {
   display: inline-flex;
-  min-height: 38px;
+  min-height: 44px;
+  min-width: 44px;
   align-items: center;
   padding: 0 14px;
   border: 1px solid var(--line);
@@ -304,8 +305,8 @@ select:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 4px;
@@ -1081,6 +1082,8 @@ p {
 }
 
 .pagination-link {
+  min-height: 44px;
+  min-width: 44px;
   padding: 10px 14px;
   border: 1px solid var(--line);
   background: var(--white);
@@ -1808,7 +1811,7 @@ p {
   position: fixed;
   z-index: 8;
   inset-inline-end: 22px;
-  bottom: 22px;
+  bottom: max(22px, env(safe-area-inset-bottom));
   display: flex;
   min-height: 48px;
   align-items: center;
@@ -2379,18 +2382,6 @@ p {
     word-break: normal;
   }
 
-  @media (max-width: 960px) {
-    .detail-specs-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 560px) {
-    .detail-specs-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
   .spec-grid {
     display: grid;
     grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -2400,12 +2391,6 @@ p {
   @media (min-width: 640px) {
     .spec-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .spec-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 
@@ -2582,6 +2567,77 @@ p {
 
   .hero-actions .button {
     width: 100%;
+  }
+}
+
+@media (max-width: 375px) {
+  .brand-name {
+    max-width: 100px;
+    font-size: 10px;
+  }
+
+  .locale-switch,
+  .theme-toggle,
+  .pagination-link {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .locale-switch {
+    font-size: 10px;
+    padding: 0 10px;
+  }
+
+  .theme-toggle {
+    width: 44px;
+    height: 44px;
+  }
+
+  .pagination-link {
+    padding: 9px 10px;
+    font-size: 11px;
+  }
+
+  .admin-table th,
+  .admin-table td {
+    font-size: 10px;
+  }
+
+  .detail-code,
+  .filter-fields label {
+    font-size: 11px;
+  }
+
+  .section-heading h2 {
+    font-size: 22px;
+  }
+
+  .page-intro h1,
+  .about-copy h1,
+  .contact-intro h1 {
+    font-size: 30px;
+  }
+
+  .whatsapp-float {
+    inset-inline-end: 10px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    min-height: 44px;
+    padding-inline: 12px;
+    font-size: 10px;
+  }
+
+  .cookie-consent {
+    bottom: max(14px, env(safe-area-inset-bottom));
+    padding: 16px;
+    font-size: 11px;
+  }
+
+  .auth-card {
+    padding: 20px 16px;
+  }
+
+  .account-section {
+    padding: 18px;
   }
 }
 
@@ -3554,7 +3610,7 @@ p {
   position: fixed;
   z-index: 30;
   inset-inline: max(16px, calc((100vw - 1160px) / 2));
-  bottom: 18px;
+  bottom: max(18px, env(safe-area-inset-bottom));
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;

@@ -271,6 +271,15 @@ export function AccountCenter({
           }
         >
           <label>
+            <span>{copy.currentPassword}</span>
+            <input
+              name="currentPassword"
+              type="password"
+              autoComplete="current-password"
+              required
+            />
+          </label>
+          <label>
             <span>{copy.newEmail}</span>
             <input name="email" type="email" maxLength={320} required />
           </label>

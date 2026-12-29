@@ -44,6 +44,7 @@ When deploying `apps/web` to Vercel and `apps/api` to a persistent Node host (e.
 - Set `NEXT_PUBLIC_SITE_URL` on Vercel and `CORS_ORIGIN` / `WEB_BASE_URL` on the API to your exact Vercel web origin (no trailing slash).
 - Set matching `WEB_REVALIDATION_SECRET` values on both `apps/web` and `apps/api`, and point `WEB_REVALIDATION_URL` to `https://<web-domain>/api/revalidate`.
 - If the web app and API are on different top-level domains, configure auth cookies with `SameSite=None; Secure` in production so browser requests with `credentials: "include"` send session cookies cross-origin.
+- When the API runs behind a reverse proxy (Nginx, cloud load balancer), set `TRUST_PROXY_HOPS` to the exact number of trusted proxy hops (typically `1` for a single Nginx). Without this, `request.ip` reads the proxy's IP, which breaks per-IP rate limiting and audit-log IP accuracy. Default is `0` (no trusted proxies).
 
 ## Account, email, and privacy (Phase 9)
 

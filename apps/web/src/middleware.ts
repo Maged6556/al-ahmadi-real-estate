@@ -10,11 +10,20 @@ function generateNonce(): string {
 }
 
 function buildCspHeader(nonce: string): string {
-  const scriptSources = ["'self'", `'nonce-${nonce}'`, "'unsafe-eval'", "https://pagead2.googlesyndication.com", "https://tpc.googlesyndication.com", "https://www.googletagservices.com", "https://adservice.google.com"];
-  const connectSources = ["'self'", "https:", "https://pagead2.googlesyndication.com", "https://adservice.google.com", "https://googleads.g.doubleclick.net"];
-  const frameSources = ["'self'", "https://googleads.g.doubleclick.net", "https://tpc.googlesyndication.com", "https://www.google.com", "https://ep2.adtrafficquality.google", "https://*.adtrafficquality.google"];
-  const imgSources = ["'self'", "data:", "https:", "https://pagead2.googlesyndication.com", "https://www.google.com", "https://googleads.g.doubleclick.net"];
-  const childSources = ["'self'", "https://googleads.g.doubleclick.net", "https://tpc.googlesyndication.com"];
+  const adSources = [
+    "https://pagead2.googlesyndication.com",
+    "https://tpc.googlesyndication.com",
+    "https://www.googletagservices.com",
+    "https://adservice.google.com",
+    "https://googleads.g.doubleclick.net",
+    "https://ep2.adtrafficquality.google",
+    "https://*.adtrafficquality.google",
+  ];
+  const scriptSources = ["'self'", `'nonce-${nonce}'`, ...adSources];
+  const connectSources = ["'self'", ...adSources];
+  const frameSources = ["'self'", ...adSources];
+  const imgSources = ["'self'", "data:", ...adSources];
+  const childSources = ["'self'", ...adSources];
   const workerSources = ["'self'"];
 
   if (process.env.NODE_ENV === "development") {
@@ -26,7 +35,7 @@ function buildCspHeader(nonce: string): string {
     `script-src ${scriptSources.join(" ")}`,
     `script-src-elem ${scriptSources.join(" ")}`,
     `script-src-attr 'none'`,
-    "style-src 'self' 'unsafe-inline'",
+    `style-src 'self' 'nonce-${nonce}'`,
     `img-src ${imgSources.join(" ")}`,
     "font-src 'self'",
     `connect-src ${connectSources.join(" ")}`,

@@ -70,6 +70,7 @@ export function LifecycleForm({
         `${apiBase.replace(/\/+$/, "")}/api/auth/${path}`,
         {
           method: "POST",
+          credentials: "include",
           headers: {
             "content-type": "application/json",
             "x-requested-with": "XMLHttpRequest",
