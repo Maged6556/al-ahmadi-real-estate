@@ -167,6 +167,9 @@ export function createApp(
     .split(",")
     .map((o) => o.trim())
     .filter(Boolean);
+  if (env.WEB_BASE_URL && !corsOrigins.includes(env.WEB_BASE_URL)) {
+    corsOrigins.push(env.WEB_BASE_URL);
+  }
   const isLocalDevelopmentOrigin = (origin: string) =>
     env.NODE_ENV !== "production" &&
     /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/.test(origin);
